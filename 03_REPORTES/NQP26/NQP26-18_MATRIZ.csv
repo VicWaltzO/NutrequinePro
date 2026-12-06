@@ -1,0 +1,40 @@
+Tarea,ID,Bloque,Prioridad,Criterio,Estado,Evidencia,Observaciones
+NQP26-17,R17-01,Implementación,P1,Único disparador cambiado a Trash2 accesible,APROBADO,"GitHub PR#29, diff CustomerDirectory.tsx",
+NQP26-17,R17-02,Estilos,P2,"Color peligro, hover y dimensión sin alterar acciones restantes",APROBADO,workspace.css + capturas; CSS actual,
+NQP26-17,R17-03,Contratos,P1,"write y open(customer-delete,x) intactos",APROBADO,GitHub diff,
+NQP26-17,R17-04,Roles,P1,"ADMIN/OPERATOR permiten, VIEWER rechaza",APROBADO,PR E2E + revisión independiente,
+NQP26-17,R17-05,Persistencia,P1,Baja lógica preserva ventas y saldos,APROBADO,Test E2E / revisión documentada; runtime no cambiado,
+NQP26-17,R17-06,Pruebas,P1,"497 PASS, 6 TODO, 41/41 E2E",APROBADO,Logs CI PR y push exactos,
+NQP26-17,R17-07,Integridad,P1,Evidencias paquete verificadas por SHA256,APROBADO,354 registros del manifiesto; ZIP íntegro,
+NQP26-17,R17-08,Revisión,P1,Sin P0–P2 documentados,APROBADO,NQP26-17-review.md; 63/63 propias,
+NQP26-17,R17-09,Visual,P2,Capturas desktop/móvil coherentes con UI propuesta,CONFORME_EMULADO,Capturas sintéticas; sin móvil físico,
+NQP26-17,R17-10,Accesibilidad,P2,Accesibilidad básica; WCAG completo no demostrado,CONFORME_EMULADO,"Interacción E2E Chrome, árbol accesible emulado",
+NQP26-17,R17-11,GitHub,P1,PR #29 sigue OPEN/DRAFT y no merged,APROBADO,Consulta GitHub head exacto,
+NQP26-17,R17-12,Autorización,P1,Integración y despliegue no autorizados,APROBADO,Gobernanza del proyecto; no se ejecutó merge,
+NQP26-18,A18-01,Análisis,P1,Verificar estado PR #29 y origin/main antes de elegir base,APROBADO,preflight.json; origin-main-sha.txt,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-02,Aislamiento,P1,Worktree nuevo; preservar checkout original y cambios ajenos,APROBADO,preflight.json; original-checkout-status.txt,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-03,Contrato,P1,"Leer ficha oficial NQP26-18, UX original y AGENTS; diagnosticar antes de editar",APROBADO,REPORTE diagnóstico; preflight.json,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-04,Alcance,P1,Solo la columna Descuento S/ de ProductionIngredients; sin cambios en ReconcileForm,APROBADO,change.patch; review/DICTAMEN_INDEPENDIENTE.md,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-05,UI,P1,Quitar texto visual repetido «Aplicar descuento» al lado del checkbox,APROBADO,change.patch; capturas after,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-06,Función,P1,"Conservar checkbox: marcado, desmarcado y onChange por ing.id",APROBADO,e2e-final.log; review/independent-ssr.log,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-07,Accesibilidad,P1,Preservar aria-label «Aplicar descuento a <insumo>» y semántica/foco nativos,APROBADO,e2e-final.log; review/ssr-off-after.html,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-08,Función,P1,Conservar campo numérico condicional cuando descuento está activo,APROBADO,e2e-final.log; capturas after,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-09,Validación,P1,"Conservar valor, límites, decimales, aria-invalid y mensaje de error",APROBADO,e2e-final.log; review/independent-boundaries.log,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-10,Costos,P1,"No alterar neto teórico, bruto, descuento, cobro real y modos auto/manual",APROBADO,verify-final.log; review/independent-boundaries.log,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-11,Datos,P1,"No alterar draft, snapshot, payload IngredientInput ni backend",APROBADO,change.patch; review/independent-boundaries.log,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-12,Cálculo,P1,"Comprobar activar=0 inicial, introducir importe, desactivar=0 efectivo",APROBADO,e2e-final.log; review/independent-boundaries.log,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-13,Reapertura,P1,Editar lote con descuento previo y desactivado preserva contrato,APROBADO,e2e-final.log; review/production-entry-independent.log,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-14,Ordenamiento,P2,Respetar SortableTable y empate estable; input liga por id,APROBADO,review/independent-ssr.log; change.patch,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-15,Alcance,P1,"No tocar Columna Pagado, Conciliación, Producción histórica ni valores",APROBADO,change.patch; review/independent-ssr.log,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-16,Pruebas,P1,"Unitarias de descuento 0, positivo, excedido, centavos y desactivación",APROBADO,review/independent-boundaries.log; verify-final.log,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-17,E2E,P1,Chrome interacción de checkbox y campo numérico con cero escrituras inesperadas,APROBADO,e2e-final.log,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-18,E2E,P1,Persistencia efectiva después de guardar y recargar con fixtures sintéticos,APROBADO,e2e-final.log,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-19,A11y,P2,"Teclado Tab/Space, etiqueta accesible y error relacionado",CONFORME_EMULADO,e2e-final.log; change.patch,Chrome y viewport emulado; sin dispositivo físico ni certificación WCAG completa.
+NQP26-18,A18-20,Visual,P2,1440/390 claro/oscuro; sin overflow y controles comprensibles,CONFORME_EMULADO,before/; after/; visual-review.md,Chrome y viewport emulado; sin dispositivo físico ni certificación WCAG completa.
+NQP26-18,A18-21,Golden,P2,Deltas visuales mínimos individualmente justificados; otros escenarios intactos,APROBADO,golden-selective-2.log; review/DICTAMEN_INDEPENDIENTE.md,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-22,Suite,P1,Verify completo tipos/lint/formato/build/distribución + seis TODO preservados,APROBADO,verify-final.log,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-23,Suite,P1,E2E completo secuencial sobre build final,APROBADO,e2e-final.log,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-24,Revisión,P1,Code review independiente; corregir P0–P2 y repetir pruebas,APROBADO,review/DICTAMEN_INDEPENDIENTE.md; review/*.log,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-25,CI,P1,CI PR y push exitosas sobre mismo head SHA exacto,APROBADO,final-metadata.json; ci/,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-26,Publicación,P1,"PR independiente DRAFT, sin fusión/despliegue ni datos reales",APROBADO,final-metadata.json; publication.log,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.
+NQP26-18,A18-27,Entrega,P2,Cuatro archivos prefijados bajo 03_REPORTES/04_EVIDENCIAS/05_BITACORA,APROBADO,ZIP manifest-sha256.txt; cuatro entregables,Ejecutado con fixtures sintéticos; detalle e intentos en reporte/ZIP.

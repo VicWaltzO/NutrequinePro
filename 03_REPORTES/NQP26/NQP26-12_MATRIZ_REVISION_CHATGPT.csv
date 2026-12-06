@@ -1,0 +1,19 @@
+﻿ID,Control,Criterio,Dictamen,Evidencia,Límite
+R12-01,Recuento matriz aceptación,36 APROBADO,Verificado,CSV adjunto; 36 filas,No es ejecución independiente de tests
+R12-02,Cobertura 43 UI,"42 APROBADO, 1 EXCLUIDO_CONTRATO",Verificado,CSV cobertura,Abarca familias contextuales
+R12-03,208 elegibles,208 IMPLEMENTADO,Verificado,CSV seguimiento,Estado informado por Codex
+R12-04,60 exclusiones,25 UI + 35 PDF,Verificado,Seguimiento y cobertura,Mantener justificaciones
+R12-05,51 IDs / 268 columnas,Sin discrepancias de recuento,Verificado,Seguimiento CSV y NQP11,No inspección visual total
+R12-06,Pruebas verify-03,427 PASS + 6 TODO,Acreditado por informe y CI,NQP26-12_REPORTE.md; workflow 41136580325,No nueva corrida local
+R12-07,E2E final,36/36 PASS,Acreditado por informe y CI,NQP26-12_REPORTE.md; CI,No corrida local independiente
+R12-08,Revisión independiente,47/47 dirigidas; sin P0–P2,Acreditado por documento,NQP26-12_REVISION_INDEPENDIENTE.md,No GitHub Review formal
+R12-09,PR final,"PR24 fusionado, no draft",Verificado,GitHub PR #24,Reporte original está desactualizado
+R12-10,CI cabeza final,41136580325 success,Verificado,GitHub workflow,CI no equivale a aceptación empresarial
+R12-11,Sort inmutable,No muta filas originales,Inspección estática conforme,app/shared/lib/table-sort.ts,Riesgo futuro en nuevos consumidores
+R12-12,Accesibilidad básica,button + aria-sort + ciclo ternario,Inspección estática conforme,app/shared/ui/SortableTable.tsx,No prueba lector pantalla físico
+R12-13,Identidad en formulario,originalIndex para actualización,Inspección estática conforme,ReconcileForm y ProductionCorrectionForm,Acompañar con E2E regresivo
+R12-14,No tocar PDFs,8 documentales excluidos,Verificado,"Matriz, diff PR24",Sin orden interactivo PDF
+R12-15,No reservas ni DB,Fuera del alcance,Revisión parcial de diff,PR24 archivos cambiados,No auditoría integral de seguridad
+R12-16,D11-25 histórico,Permanece parcial,Verificado documental,NQP11 y NQP12 informe,No reetiquetar
+R12-17,Traslado de informes a ruta oficial,Confirmar copia completa y hashes,Pendiente de agente local,Ruta NQP26-12-entrega citada,No acceso remoto al disco C:
+R12-18,Validación completa en producción,Prohibida sin autorización,No autorizada,Alcance NQP26,No usar datos reales

@@ -1,0 +1,19 @@
+﻿ID,Control,Dictamen,Evidencia_y_limite
+R13-01,Inventario recibido,APROBADO,"64 registros, 23 campos, IDs únicos; conteo CSV propio"
+R13-02,Matriz de tarea,APROBADO,34/34 APROBADO en CSV
+R13-03,Taxonomía de orden,APROBADO,"41 nominales, dos agrupados, 20 secuencias, un temporal"
+R13-04,Cobertura de declaraciones,APROBADO DOCUMENTAL,31 declaraciones de select y consumidores indirectos trazados
+R13-05,No cambio runtime,APROBADO,PR25 modifica seis archivos documentales
+R13-06,Estado del PR,APROBADO,PR #25 OPEN/DRAFT/not merged SHA 9ee05831
+R13-07,CI del SHA,APROBADO,PR 41271314130 + push 41271300335 success; jobs verify/E2E success
+R13-08,Pruebas propias de ChatGPT,NO EJECUTADO,Verificación local presentada por Codex; no se reprodujo
+R13-09,Revisión independiente documental,APROBADO CON LÍMITE,Sin hallazgos abiertos; no GitHub Review formal
+R13-10,Recorrido visual integral,PARCIAL,107 SSR sin interacciones reales; E2E 36/36 no cubre todas variantes
+R13-11,Selección de sede agrupada,APROBADO DOCUMENTAL,Grupos y aceptación explícita documentados; prueba funcional pendiente 14
+R13-12,new:index y orden fuente,APROBADO DOCUMENTAL,"Riesgo rastreado, protección a implementar/verificar en 14"
+R13-13,Defaults de FormulaForm,APROBADO DOCUMENTAL,Primera opción fuente usada como default; no mutar arrays
+R13-14,Secuencias y temporales,APROBADO DOCUMENTAL,21 contextos NO A–Z clasificados
+R13-15,Nombre accesible insumo,DEUDA PREEXISTENTE,Select nativo en FormulaForm sin label propio; no introducido por 13
+R13-16,Archivo/manifest de NQP26-12,APROBADO DOCUMENTAL CON LÍMITE,"300 entradas: 7 idénticas, 291 copiadas y dos ausentes; sin acceso directo C:"
+R13-17,Aprobación empresarial/despliegue,PENDIENTE AUTORIZACIÓN,Ninguna acción de integración empresarial autorizada
+R13-18,Listo para especificación 14,APROBADO,Cobertura 64 y riesgos suficientes para orden ejecutable condicionada a PR25
