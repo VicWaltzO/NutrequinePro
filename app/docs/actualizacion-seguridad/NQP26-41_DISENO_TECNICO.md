@@ -52,11 +52,11 @@ Recomendación: reemplazar dependencia operativa de políticas de composición c
 
 Alternativas consideradas:
 
-| Alternativa | Ventaja | Riesgo/razón |
-|---|---|---|
-| Mantener políticas solo en JSON | Sin migración de negocio; simple | Operación requiere edición técnica y reinicio; sin actor/revocación por UI; drift entre fórmula y archivo. Adecuada solo para instalaciones pequeñas temporales. |
-| Copiar políticas de JSON automáticamente a SQLite al iniciar | Compatibilidad inmediata | Escritura oculta/arranque, difícil atribución e idempotencia, conflicto con configuración vieja. Rechazada. |
-| Autorización versionada en BD con importación explícita | Flujo auditable, transaccional y operable por ADMIN | Requiere migración, transición y controles robustos. Recomendada con compatibilidad explícita y puerta de conflicto. |
+| Alternativa                                                  | Ventaja                                             | Riesgo/razón                                                                                                                                                     |
+| ------------------------------------------------------------ | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mantener políticas solo en JSON                              | Sin migración de negocio; simple                    | Operación requiere edición técnica y reinicio; sin actor/revocación por UI; drift entre fórmula y archivo. Adecuada solo para instalaciones pequeñas temporales. |
+| Copiar políticas de JSON automáticamente a SQLite al iniciar | Compatibilidad inmediata                            | Escritura oculta/arranque, difícil atribución e idempotencia, conflicto con configuración vieja. Rechazada.                                                      |
+| Autorización versionada en BD con importación explícita      | Flujo auditable, transaccional y operable por ADMIN | Requiere migración, transición y controles robustos. Recomendada con compatibilidad explícita y puerta de conflicto.                                             |
 
 ### E. Diagnóstico de estado y diseño de UI
 

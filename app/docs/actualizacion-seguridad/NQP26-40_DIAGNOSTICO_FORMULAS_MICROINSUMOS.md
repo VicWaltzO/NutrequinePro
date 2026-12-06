@@ -17,15 +17,15 @@ Hay dos brechas de usabilidad: las fórmulas se encuentran en **Inventario → M
 
 ## Matriz de hallazgos
 
-| ID | Severidad | Hallazgo y evidencia | Estado |
-|---|---|---|---|
-| H01 | Alta operativa | Las instalaciones limpias no cargan los 17 microinsumos ni recetas maestras: `seedState()` solo agrega datos macro; migraciones 0001/0004 son DDL; NQP26-24 confirma “No hay seed ni importación automática”. | Confirmado; decisión previa explícita. |
-| H02 | Alta operativa | No hay evidencia de filas, versiones activas o autorizaciones en la base empresarial donde apareció el mensaje. El repositorio no permite deducir esos datos. | Pendiente de consulta de solo lectura sobre la ruta empresarial seleccionada por su responsable. |
-| H03 | Alta para preparación | `microPreparationPolicies` vale `[]` si no se define `micro_preparation_policies`; una fórmula publicada sin política privada exacta no entra en `authorized`, no calcula mínimos preventivos y no permite planificar preparación. | Confirmado por configuración y dominio. |
-| H04 | Media | `microAlerts()` colapsa cabecera ausente/duplicada, puntero nulo o inválido, fórmula no autorizada/no publicada, líneas vacías/duplicadas, dosis inválida e ingrediente inactivo/reservado en `unavailable_families`. | Confirmado; impide diagnóstico desde la alerta. |
-| H05 | Media | Fórmulas están al final de Microinsumos, debajo del catálogo extenso; no existe un acceso directo visible desde Producción. | Confirmado en composición UI. |
-| H06 | Baja (integridad estructural) | FK de líneas a fórmula e ingrediente, FK del puntero activo, unicidad de familia/versión y de ingrediente por receta; checks y triggers protegen identidad/publicación. No existe restricción que obligue al catálogo a contener exactamente las 17 identidades de negocio. | Integridad referencial técnica cubierta; completitud del catálogo no está garantizada por esquema. |
-| H07 | Sin regresión aritmética detectada | NQP26-20 registra totales exactos 16.65/17.45 kg por núcleo y 333/349 kg para 20. El diseño posterior decidió no precargar ni importar recetas. | Totales de referencia cotejados documentalmente; no se cotejó una receta empresarial en BD. |
+| ID  | Severidad                          | Hallazgo y evidencia                                                                                                                                                                                                                                                        | Estado                                                                                             |
+| --- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| H01 | Alta operativa                     | Las instalaciones limpias no cargan los 17 microinsumos ni recetas maestras: `seedState()` solo agrega datos macro; migraciones 0001/0004 son DDL; NQP26-24 confirma “No hay seed ni importación automática”.                                                               | Confirmado; decisión previa explícita.                                                             |
+| H02 | Alta operativa                     | No hay evidencia de filas, versiones activas o autorizaciones en la base empresarial donde apareció el mensaje. El repositorio no permite deducir esos datos.                                                                                                               | Pendiente de consulta de solo lectura sobre la ruta empresarial seleccionada por su responsable.   |
+| H03 | Alta para preparación              | `microPreparationPolicies` vale `[]` si no se define `micro_preparation_policies`; una fórmula publicada sin política privada exacta no entra en `authorized`, no calcula mínimos preventivos y no permite planificar preparación.                                          | Confirmado por configuración y dominio.                                                            |
+| H04 | Media                              | `microAlerts()` colapsa cabecera ausente/duplicada, puntero nulo o inválido, fórmula no autorizada/no publicada, líneas vacías/duplicadas, dosis inválida e ingrediente inactivo/reservado en `unavailable_families`.                                                       | Confirmado; impide diagnóstico desde la alerta.                                                    |
+| H05 | Media                              | Fórmulas están al final de Microinsumos, debajo del catálogo extenso; no existe un acceso directo visible desde Producción.                                                                                                                                                 | Confirmado en composición UI.                                                                      |
+| H06 | Baja (integridad estructural)      | FK de líneas a fórmula e ingrediente, FK del puntero activo, unicidad de familia/versión y de ingrediente por receta; checks y triggers protegen identidad/publicación. No existe restricción que obligue al catálogo a contener exactamente las 17 identidades de negocio. | Integridad referencial técnica cubierta; completitud del catálogo no está garantizada por esquema. |
+| H07 | Sin regresión aritmética detectada | NQP26-20 registra totales exactos 16.65/17.45 kg por núcleo y 333/349 kg para 20. El diseño posterior decidió no precargar ni importar recetas.                                                                                                                             | Totales de referencia cotejados documentalmente; no se cotejó una receta empresarial en BD.        |
 
 ## Evidencia técnica por objetivo
 
@@ -73,21 +73,21 @@ No se detecta regresión en los totales ni en las reglas aprobadas de persistenc
 
 ## Archivos y funciones involucrados
 
-| Archivo | Símbolos/rol |
-|---|---|
-| `app/lib/seed-state.mjs` | `emptyState()`, `seedState()`; ninguna microfila ni fórmula precargada. |
-| `app/lib/sqlite/migrations.mjs` | `initializeDatabase()`, `migrateDatabase()`; preparación aditiva de esquema, sin seed. |
-| `app/drizzle/0001_spotty_thunderbolt.sql` | `micro_ingredients`, constraint/índice de ID operativo; sin catálogo poblado. |
-| `app/drizzle/0004_striped_hellfire_club.sql` | tablas/cabezas/líneas, FK, checks, índices y triggers de fórmulas. |
-| `app/features/microinsumos/domain/formulas.mjs` | `MICRO_FAMILIES`, `microFormulaSave()`, `microFormulaActivate()`, `microFormulaRequirement()`. |
-| `app/features/microinsumos/domain/preparations.mjs` | `validatePreparationPolicies()`, `preparationAuthorization()`, `preparationOverview()`. |
-| `app/server/config.mts`, `app/server/application.mts` | lectura privada de políticas; default vacío si no están configuradas. |
-| `app/features/microinsumos/domain/alerts.mjs` | `microAlerts()`; condición de familia y mínimos preventivos. |
-| `app/features/microinsumos/components/GlobalMicroAlerts.tsx` | banner/detalle exacto reportado. |
-| `app/client/admin/AdminWorkspace.tsx` | monta aviso transversal en el área administrativa. |
-| `app/features/inventario/components/InventoryView.tsx` | pestaña Microinsumos dentro de Inventario. |
-| `app/features/microinsumos/components/MicroInventory.tsx`, `MicroFormulas.tsx` | orden de secciones y editor/consulta de fórmulas. |
-| `app/tests/micro-inventory.test.mjs`, `micro-formulas.test.mjs`, `micro-alerts.test.mjs`, `global-alerts.test.mjs` | cobertura sintética y reglas del aviso. |
+| Archivo                                                                                                            | Símbolos/rol                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| `app/lib/seed-state.mjs`                                                                                           | `emptyState()`, `seedState()`; ninguna microfila ni fórmula precargada.                        |
+| `app/lib/sqlite/migrations.mjs`                                                                                    | `initializeDatabase()`, `migrateDatabase()`; preparación aditiva de esquema, sin seed.         |
+| `app/drizzle/0001_spotty_thunderbolt.sql`                                                                          | `micro_ingredients`, constraint/índice de ID operativo; sin catálogo poblado.                  |
+| `app/drizzle/0004_striped_hellfire_club.sql`                                                                       | tablas/cabezas/líneas, FK, checks, índices y triggers de fórmulas.                             |
+| `app/features/microinsumos/domain/formulas.mjs`                                                                    | `MICRO_FAMILIES`, `microFormulaSave()`, `microFormulaActivate()`, `microFormulaRequirement()`. |
+| `app/features/microinsumos/domain/preparations.mjs`                                                                | `validatePreparationPolicies()`, `preparationAuthorization()`, `preparationOverview()`.        |
+| `app/server/config.mts`, `app/server/application.mts`                                                              | lectura privada de políticas; default vacío si no están configuradas.                          |
+| `app/features/microinsumos/domain/alerts.mjs`                                                                      | `microAlerts()`; condición de familia y mínimos preventivos.                                   |
+| `app/features/microinsumos/components/GlobalMicroAlerts.tsx`                                                       | banner/detalle exacto reportado.                                                               |
+| `app/client/admin/AdminWorkspace.tsx`                                                                              | monta aviso transversal en el área administrativa.                                             |
+| `app/features/inventario/components/InventoryView.tsx`                                                             | pestaña Microinsumos dentro de Inventario.                                                     |
+| `app/features/microinsumos/components/MicroInventory.tsx`, `MicroFormulas.tsx`                                     | orden de secciones y editor/consulta de fórmulas.                                              |
+| `app/tests/micro-inventory.test.mjs`, `micro-formulas.test.mjs`, `micro-alerts.test.mjs`, `global-alerts.test.mjs` | cobertura sintética y reglas del aviso.                                                        |
 
 ## Causa raíz y limitaciones de atribución
 
