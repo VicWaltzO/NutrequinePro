@@ -419,7 +419,7 @@ export function decideMicroAuthorization(
           : null;
       }).filter(Boolean),
     );
-    if (FAMILIES.every((family) => familyCoverage.has(family))) {
+    if (source !== "SQLITE" && FAMILIES.every((family) => familyCoverage.has(family))) {
       adoptLegacyAuthorizations({
         s,
         actor,
@@ -509,11 +509,33 @@ export function latestAuthorizations(state) {
 export function authorizedDatabasePolicies(state, legacy = [], { includeLegacy = true } = {}) {
   const latest = latestAuthorizations(state);
   const source = state.config?.micro_authorization_source ?? "LEGACY";
+  if (source === "CONFLICT") return [];
   const result = [];
   for (const formula of state.microFormulas) {
     const event = latest.get(formula.id);
+    const legacyPolicy = legacy.find(
+      (policy) => policy.formula_id === formula.id && policy.family === formula.family,
+    );
     const lines = state.microFormulaLines.filter((line) => line.formula_id === formula.id);
+    const legacyMatches =
+      legacyPolicy &&
+      lines.length === legacyPolicy.lines.length &&
+      lines.every((line) =>
+        legacyPolicy.lines.some(
+          (policyLine) =>
+            policyLine.micro_ingredient_id === line.micro_ingredient_id &&
+            policyLine.dose_grams === line.dose_grams,
+        ),
+      );
+    const legacyConflict =
+      source === "LEGACY" &&
+      event &&
+      legacyPolicy &&
+      (event.decision === "AUTHORIZE"
+        ? !legacyMatches || event.composition_hash !== compositionHash(state, formula)
+        : legacyMatches);
     const allowed =
+      !legacyConflict &&
       event?.decision === "AUTHORIZE" &&
       formula.published_at &&
       event?.composition_hash === compositionHash(state, formula) &&
@@ -544,7 +566,9 @@ export function authorizedDatabasePolicies(state, legacy = [], { includeLegacy =
 }
 
 export function familyDiagnostics(state, legacy = [], supplemental = []) {
-  const policies = [...authorizedDatabasePolicies(state, legacy), ...supplemental];
+  const source = state.config?.micro_authorization_source ?? "LEGACY";
+  const policies =
+    source === "CONFLICT" ? [] : [...authorizedDatabasePolicies(state, legacy), ...supplemental];
   return FAMILIES.map((family) => {
     const ingredients = OPERATIONAL_IDS.map((id) =>
       state.microIngredients.find((item) => item.operational_id === id),
@@ -569,9 +593,10 @@ export function familyDiagnostics(state, legacy = [], supplemental = []) {
       reasons.push("INGREDIENT_INACTIVE");
     else {
       const dbEvent = latestAuthorizations(state).get(formula.id);
-      const legacyPolicy = legacy.find(
-        (policy) => policy.formula_id === formula.id && policy.family === family,
-      );
+      const legacyPolicy =
+        source === "LEGACY"
+          ? legacy.find((policy) => policy.formula_id === formula.id && policy.family === family)
+          : undefined;
       const exactLegacy =
         legacyPolicy &&
         lines.length === legacyPolicy.lines.length &&
@@ -593,6 +618,7 @@ export function familyDiagnostics(state, legacy = [], supplemental = []) {
     if (
       formula &&
       !reasons.includes("AUTHORIZATION_MISMATCH") &&
+      source === "LEGACY" &&
       legacy.some((policy) => policy.formula_id === formula.id && policy.family === family)
     ) {
       const event = latestAuthorizations(state).get(formula.id);

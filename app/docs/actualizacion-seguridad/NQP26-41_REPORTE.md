@@ -61,3 +61,20 @@ reconciliación y en el informe de resultados de esta corrección. No se hizo
 push, merge, despliegue ni integración a `main`.
 
 Resultados de verificación y dictamen independiente final: NQP26-41_RESULTADOS_CORRECCION.md y NQP26-41_REVISION_INDEPENDIENTE.md.
+
+## H05 y recuperación de fuente NQP26-20
+
+El corte a SQLite ya no vuelve a adoptar autorizaciones JSON: versiones posteriores
+se autorizan desde SQLite y los diagnósticos ignoran políticas heredadas después
+del corte. Antes del corte, una discrepancia entre JSON y SQLite elimina la
+política operativa y bloquea creación, asignación y confirmación. `CONFLICT`
+no entrega políticas ni puede mostrar estado `READY`. Las pruebas H05 cubren
+además revocación y separación de las políticas de sustitución.
+
+La búsqueda en ubicaciones documentales autorizadas de Nutrequine Pro no halló
+los documentos CSV/JSON digitalizados ni el ZIP de evidencias NQP26-20 citado en
+el reporte histórico. Por tanto no existe una ubicación/procedencia privada
+verificable disponible en el proyecto para identificar catálogo, nombres,
+alias, IDs, versiones o dosis. A01, A03, A04 y A05 permanecen pendientes; A22
+mantiene explícitamente pendiente su parte de cotejo empresarial. No se
+importaron datos reales ni se modificó una base.

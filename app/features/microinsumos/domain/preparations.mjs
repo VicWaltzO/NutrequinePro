@@ -71,13 +71,15 @@ export function preparationAuthorization(s, formula, policies = []) {
     : null;
 }
 export function hasDatabaseAuthorization(s, formula, policies = []) {
+  const source = s.config?.micro_authorization_source ?? "LEGACY";
+  if (source === "CONFLICT") return false;
   const events = (s.microAuthorizations ?? []).filter((row) => row.formula_id === formula.id);
   const latest = events.at(-1);
   if (!latest || latest.decision !== "AUTHORIZE" || latest.family !== formula.family) return false;
   const lines = s.microFormulaLines.filter((line) => line.formula_id === formula.id);
   const currentHash = canonicalCompositionHash(formula, lines);
   const legacy = policies.find((row) => row.formula_id === formula.id && row.family === formula.family);
-  if (legacy) {
+  if (source === "LEGACY" && legacy) {
     const matches =
       lines.length === legacy.lines.length &&
       lines.every((line) =>
@@ -98,7 +100,15 @@ export function hasDatabaseAuthorization(s, formula, policies = []) {
     latest.composition_hash === currentHash
   );
 }
-export function microPreparationCreate({ s, p, add, request_id, microPreparationPolicies }) {
+export function microPreparationCreate({
+  s,
+  p,
+  add,
+  request_id,
+  microPreparationPolicies,
+  microLegacyPreparationPolicies = [],
+}) {
+  const source = s.config?.micro_authorization_source ?? "LEGACY";
   requireValue(
     s.config?.micro_authorization_source !== "CONFLICT",
     "AUTHORIZATION_MISMATCH: resuelva el conflicto entre políticas JSON y SQLite.",
@@ -121,7 +131,8 @@ export function microPreparationCreate({ s, p, add, request_id, microPreparation
   );
   const dbEvents = (s.microAuthorizations ?? []).filter((row) => row.formula_id === formula.id);
   const latestDb = dbEvents.at(-1);
-  const legacy = microPreparationPolicies.find(
+  const legacyPoliciesToCompare = source === "LEGACY" ? microLegacyPreparationPolicies : [];
+  const legacy = legacyPoliciesToCompare.find(
     (row) => row.formula_id === formula.id && row.family === formula.family,
   );
   if (legacy && latestDb) {
@@ -143,7 +154,8 @@ export function microPreparationCreate({ s, p, add, request_id, microPreparation
   }
   const legacyPolicies = dbEvents.length ? [] : microPreparationPolicies;
   const approval = preparationAuthorization(s, formula, validatePreparationPolicies(legacyPolicies));
-  const dbApproval = dbEvents.length > 0 && hasDatabaseAuthorization(s, formula, microPreparationPolicies);
+  const dbApproval =
+    dbEvents.length > 0 && hasDatabaseAuthorization(s, formula, microLegacyPreparationPolicies);
   requireValue(approval || dbApproval, "Fórmula incompleta o sin política de autorización vigente.");
   const lines = s.microFormulaLines.filter((line) => line.formula_id === formula.id);
   requireValue(

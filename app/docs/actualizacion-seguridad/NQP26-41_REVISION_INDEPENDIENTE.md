@@ -1,6 +1,10 @@
 # NQP26-41 — Revisión independiente
 
-La revisión fue realizada por un agente distinto del implementador sobre el diff y los controles funcionales de la corrección final.
+Este dictamen corresponde al estado de NQP26-41 anterior a H05, en `7ccabf7`.
+No revisa independientemente las correcciones H05 registradas en el commit de
+cierre posterior.
+
+La revisión fue realizada por un agente distinto del implementador sobre el diff y los controles funcionales de la corrección anterior a H05.
 
 ## Alcance examinado
 

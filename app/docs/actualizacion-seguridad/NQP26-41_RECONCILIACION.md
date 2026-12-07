@@ -7,9 +7,39 @@ previos. Las columnas agregadas registran el resultado de esta revisión y la
 correspondencia entre controles complementarios y criterios de la matriz; los
 controles nuevos no reemplazan los originales.
 
+### Dependencias empresariales
+
+- **Pendientes de una fuente empresarial autorizada:** A01 (diagnóstico de una
+  instalación concreta), A03 (cotejo individual de Rosado), A04 (cotejo
+  individual de Verde/Amarillo) y A05 (cotejo del ingrediente compartido,
+  incluida la corrección solicitada de Lipidol Prime a 150 g).
+- **Dependiente de esos cotejos:** A22 exige mantener la separación entre
+  evidencia sintética y validación empresarial. Su control técnico está
+  aprobado; la parte de validación real sigue pendiente hasta resolver
+  A01/A03/A04/A05.
+- **Controles técnicos independientes:** los demás A01–A24 conservan sus
+  verificaciones de contrato, permisos, persistencia, privacidad, UI y
+  empaquetado con fixtures sintéticos. Esas pruebas no confirman nombres,
+  alias, IDs ni dosis empresariales del catálogo real.
+
+La matriz CSV usa nueve columnas. A17 está corregido para mantener su control,
+criterio, evidencia y estados en los campos correspondientes.
+
+### H05 — corte de autoridad
+
+La prueba dirigida reproduce la variación JSON/SQLite antes del cambio: con
+fuente `LEGACY`, un evento SQLite y una política JSON discrepante, el proveedor
+de políticas no entrega autorización operativa; crear, asignar y confirmar
+quedan bloqueados. Tras el corte a `SQLITE`, la adopción no se vuelve a invocar,
+versiones posteriores se autorizan desde SQLite, cambios JSON no alteran las
+políticas devueltas y una revocación permanece efectiva. Los diagnósticos
+ignoran JSON heredado después del corte. `CONFLICT` devuelve cero políticas y
+no reporta `READY`. Las pruebas existentes cubren que las políticas privadas
+de sustitución siguen independientes.
+
 | Control | Requisito reconciliado                                            | Funciones / prueba concreta                                                                                                                               | Estado final                                       |
 | ------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| A01     | Diagnóstico de instalación real autorizado                        | No se recibió ruta ni fuente empresarial; reportes NQP26-41                                                                                               | Pendiente, sin acceso a datos reales               |
+| A01     | Diagnóstico de instalación real autorizado                        | Se buscaron fuentes en las carpetas documentales autorizadas del proyecto; no se localizó el paquete privado ni una ruta de instalación                   | Pendiente, sin acceso a datos reales               |
 | A02     | IDs operativos, reserva de ID14 e identidades                     | `validateMicroPackage`; `tests/micro-formulas.test.mjs` — synthetic import                                                                                | Aprobado con fixture sintético                     |
 | A03–A05 | Comparación privada de composición y dosis compartida             | Comparador de aceptación empresarial aún requiere fuente real; no inferir por total                                                                       | Pendientes                                         |
 | A06     | Preview, paquete estricto y conflictos                            | `validateMicroPackage`, `previewMicroPackage`; mismo archivo — synthetic import, atomicidad SQLite                                                        | Aprobado sintético                                 |

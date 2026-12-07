@@ -180,6 +180,63 @@ test("NQP28 exactitud 0.01g/0.5g/1g, receipts posteriores y snapshots duraderos"
   }
 });
 
+test("NQP26-41 una discrepancia JSON/SQLite pre-corte bloquea crear, asignar y confirmar", () => {
+  const { s: initial, options } = confirmationFixture(2, "2");
+  const formula = initial.microFormulas.find((row) => row.id === initial.microPreparations[0].formula_id);
+  let state = apply(
+    initial,
+    command("MICRO_FORMULA_AUTHORIZE", {
+      formula_id: formula.id,
+      family: formula.family,
+      reference: "synthetic-mixed-source-authorization",
+      expected_revision: initial.revision,
+    }),
+    options,
+  ).state;
+  const mismatchedOptions = structuredClone(options);
+  mismatchedOptions.microPreparationPolicies[0].lines[0].dose_grams++;
+
+  assert.throws(
+    () =>
+      apply(
+        state,
+        command("MICRO_PREPARATION_CREATE", {
+          family: formula.family,
+          formula_id: formula.id,
+          nuclei: "1",
+          date: "2026-11-10",
+          expected_revision: state.revision,
+        }),
+        mismatchedOptions,
+      ),
+    /AUTHORIZATION_MISMATCH/,
+  );
+  assert.throws(() => apply(state, confirm(state), mismatchedOptions), /política/);
+
+  state = apply(
+    state,
+    command("MICRO_ASSIGNMENT_REVERSE", {
+      assignment_id: state.microAssignments[0].id,
+      reason: "Preparar caso sintético de discrepancia",
+      expected_revision: state.revision,
+    }),
+    options,
+  ).state;
+  assert.throws(
+    () =>
+      apply(
+        state,
+        command("MICRO_ASSIGN", {
+          preparation_id: state.microPreparations[0].id,
+          reason: "Prueba de bloqueo por discrepancia",
+          expected_revision: state.revision,
+        }),
+        mismatchedOptions,
+      ),
+    /política privada válida de autorización/,
+  );
+});
+
 test("NQP28 fallos de autorización, cantidad, último costo, cancelación y versión sin cambios", () => {
   const { s, options } = confirmationFixture();
   const before = structuredClone(s);

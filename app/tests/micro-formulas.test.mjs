@@ -414,6 +414,33 @@ test("NQP26-41 server.json cutover waits for both families and conflicts block p
   ).state;
   assert.equal(state.config.micro_authorization_source, undefined);
   assert.equal(authorizedDatabasePolicies(state, legacyPolicies).length, 2);
+  const mismatchedLegacyPolicies = structuredClone(legacyPolicies);
+  mismatchedLegacyPolicies.find((policy) => policy.formula_id === rosado.result).lines[0].dose_grams++;
+  const blockedPolicies = authorizedDatabasePolicies(state, mismatchedLegacyPolicies);
+  assert.ok(!blockedPolicies.some((policy) => policy.formula_id === rosado.result));
+  assert.ok(
+    familyDiagnostics(state, mismatchedLegacyPolicies).some(
+      (item) => item.family === "ROSADO" && item.reasons.includes("AUTHORIZATION_MISMATCH"),
+    ),
+    JSON.stringify(familyDiagnostics(state, mismatchedLegacyPolicies)),
+  );
+  assert.throws(
+    () =>
+      executeCommand(
+        state,
+        cmd("MICRO_PREPARATION_CREATE", {
+          family: "ROSADO",
+          formula_id: rosado.result,
+          nuclei: "20",
+          date: "2026-12-07",
+          expected_revision: state.revision,
+        }),
+        actor,
+        undefined,
+        { microPreparationPolicies: mismatchedLegacyPolicies },
+      ),
+    /AUTHORIZATION_MISMATCH/,
+  );
   state = executeCommand(
     state,
     cmd("MICRO_FORMULA_AUTHORIZE", {
@@ -428,6 +455,88 @@ test("NQP26-41 server.json cutover waits for both families and conflicts block p
   const transitioned = authorizedDatabasePolicies(state, legacyPolicies);
   assert.equal(transitioned.length, 3);
   assert.ok(transitioned.every((policy) => policy.reference.startsWith("DB:")));
+
+  // H05 reproduction: after cutover, stale JSON still contaminates diagnostics
+  // and is re-read during authorization of a later formula version.
+  const postCutoverPolicies = structuredClone(legacyPolicies);
+  postCutoverPolicies.find((policy) => policy.formula_id === rosado.result).lines[0].dose_grams++;
+  const dbPoliciesBeforeJsonEdit = authorizedDatabasePolicies(state, legacyPolicies);
+  assert.deepEqual(authorizedDatabasePolicies(state, postCutoverPolicies), dbPoliciesBeforeJsonEdit);
+  assert.ok(
+    familyDiagnostics(state, postCutoverPolicies).every(
+      (item) => !item.reasons.includes("AUTHORIZATION_MISMATCH"),
+    ),
+  );
+  const laterRosado = executeCommand(
+    state,
+    cmd("MICRO_FORMULA_SAVE", {
+      family: "ROSADO",
+      expected_version: state.microFormulaHeads.find((h) => h.family === "ROSADO").version,
+      lines: [
+        { micro_ingredient_id: "m1", dose_kg: "0.060" },
+        { micro_ingredient_id: "m2", dose_kg: "0.140" },
+      ],
+    }),
+    actor,
+  );
+  state = executeCommand(
+    laterRosado.state,
+    cmd("MICRO_FORMULA_ACTIVATE", {
+      family: "ROSADO",
+      formula_id: laterRosado.result,
+      expected_version: laterRosado.state.microFormulaHeads.find((h) => h.family === "ROSADO").version,
+    }),
+    actor,
+  ).state;
+  const adoptionCount = state.audit.filter(
+    (event) => event.action === "MICRO_FORMULA_AUTHORIZATION_ADOPT",
+  ).length;
+  state = executeCommand(
+    state,
+    cmd("MICRO_FORMULA_AUTHORIZE", {
+      formula_id: laterRosado.result,
+      family: "ROSADO",
+      reference: "synthetic-post-cutover-version",
+      expected_revision: state.revision,
+    }),
+    actor,
+    undefined,
+    { microPreparationPolicies: postCutoverPolicies },
+  ).state;
+  assert.equal(
+    state.audit.filter((event) => event.action === "MICRO_FORMULA_AUTHORIZATION_ADOPT").length,
+    adoptionCount,
+  );
+  assert.equal(state.config.micro_authorization_source, "SQLITE");
+
+  const revoked = executeCommand(
+    state,
+    cmd("MICRO_FORMULA_REVOKE", {
+      formula_id: laterRosado.result,
+      family: "ROSADO",
+      reference: "synthetic-post-cutover-revoke",
+      expected_revision: state.revision,
+    }),
+    actor,
+  ).state;
+  assert.ok(
+    !authorizedDatabasePolicies(revoked, postCutoverPolicies).some(
+      (policy) => policy.formula_id === laterRosado.result,
+    ),
+  );
+  assert.deepEqual(
+    authorizedDatabasePolicies(
+      { ...revoked, config: { ...revoked.config, micro_authorization_source: "CONFLICT" } },
+      postCutoverPolicies,
+    ),
+    [],
+  );
+  assert.ok(
+    familyDiagnostics(
+      { ...revoked, config: { ...revoked.config, micro_authorization_source: "CONFLICT" } },
+      postCutoverPolicies,
+    ).every((item) => item.status !== "READY"),
+  );
   state.config.micro_authorization_source = "CONFLICT";
   assert.throws(
     () =>
