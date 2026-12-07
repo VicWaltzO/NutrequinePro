@@ -16,7 +16,7 @@ import { substitutionFixture, substitute, plan, actor } from "./helpers/substitu
 
 // Independent baseline: existing administrative list plus the reconciliation domain guard.
 const adminOnly = `COST_START COST_RECOGNIZE COST_SETTLE COST_ADJUST MICRO_FORMULA_SAVE
-MICRO_FORMULA_ACTIVATE MICRO_RECEIPT_SAVE MICRO_RECEIPT_RECTIFY MICRO_PURCHASE_SAVE
+MICRO_FORMULA_ACTIVATE MICRO_FORMULA_AUTHORIZE MICRO_FORMULA_REVOKE MICRO_RECEIPT_SAVE MICRO_RECEIPT_RECTIFY MICRO_PURCHASE_SAVE
 MICRO_PURCHASE_CANCEL MICRO_SAVE MICRO_OPEN MICRO_CORRECT PRODUCT_SAVE INGREDIENT_SAVE
 CONFIG_SAVE USER_SAVE SALE_CORRECT SALE_DELIVERY_DATE_UPDATE SALE_COVERAGE_ADOPT SALE_CANCEL
 PAYMENT_REVERSE PRODUCTION_CONFIRM PRODUCTION_CLOSE PRODUCTION_CANCEL PRODUCTION_CORRECT
@@ -30,7 +30,7 @@ test("NQP37: every registered handler has exactly the approved effective roles; 
   );
   const types = [...block.matchAll(/^ {2}([A-Z_]+):/gm)].map((m) => m[1]).sort();
   assert.deepEqual(Object.keys(COMMAND_ROLES).sort(), types);
-  assert.equal(types.length, 55);
+  assert.equal(types.length, 57);
   for (const type of types) {
     for (const role of ["ADMIN", "OPERATOR", "VIEWER"]) {
       const allowed = role === "ADMIN" || (role === "OPERATOR" && !adminOnly.includes(type));

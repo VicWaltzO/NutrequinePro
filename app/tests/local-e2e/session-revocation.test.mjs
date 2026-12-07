@@ -27,7 +27,7 @@ test(
         page.on("pageerror", (error) => errors.push(error.message));
         await page.goto(server.baseURL);
         const micro = page.getByRole("region", { name: "Alertas globales de microinsumos", exact: true });
-        await expect(micro).toContainText("Microinsumos: evaluación incompleta");
+        await expect(micro).toContainText("Microinsumos: revisión necesaria");
         let release;
         let started;
         const gate = new Promise((resolve) => {
@@ -66,7 +66,7 @@ test(
         await page.getByLabel("Contraseña", { exact: true }).fill(server.password);
         await page.getByRole("button", { name: "Entrar", exact: true }).click();
         await expect(page.getByRole("dialog", { name: "Autenticación local" })).toHaveCount(0);
-        await expect(micro).toContainText("Microinsumos: evaluación incompleta");
+        await expect(micro).toContainText("Microinsumos: revisión necesaria");
         assert.equal((await context.request.get(server.baseURL + "/api/state")).status(), 200);
         await page.getByRole("button", { name: "Salir", exact: true }).click();
         await expect(page.getByRole("dialog", { name: "Autenticación local" })).toBeVisible();

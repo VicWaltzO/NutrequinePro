@@ -93,7 +93,14 @@ export async function adminFetch(input: RequestInfo | URL, init: RequestInit = {
     (!init.method || init.method === "GET");
   if (
     typeof input !== "string" ||
-    (!documentRead && !["/api/state", "/api/command", "/api/micro-preparations"].includes(input))
+    (!documentRead &&
+      ![
+        "/api/state",
+        "/api/command",
+        "/api/micro-preparations",
+        "/api/micro-configuration/preview",
+        "/api/micro-configuration/import",
+      ].includes(input))
   )
     throw new ApiError(400, "Ruta comercial inválida.");
   const headers = new Headers(init.headers);

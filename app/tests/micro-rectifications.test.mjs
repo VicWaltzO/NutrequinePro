@@ -309,8 +309,12 @@ test("NQP34 SQLite upgrade0010, replay, CAS, rollback tardío, importación y re
   await backupDatabase(f.file, join(f.dir, "prior.sqlite"), { catalog: f.prior });
   migrateDatabase(f.file);
   assert.deepEqual(
-    inspectDatabase(f.file).tables.filter((r) => r.name !== "nutrequine_migrations"),
-    old.tables.filter((r) => r.name !== "nutrequine_migrations"),
+    inspectDatabase(f.file).tables.filter(
+      (r) => !["nutrequine_migrations", "micro_authorizations", "micro_import_receipts"].includes(r.name),
+    ),
+    old.tables.filter(
+      (r) => !["nutrequine_migrations", "micro_authorizations", "micro_import_receipts"].includes(r.name),
+    ),
   );
   await f.db.batch([
     f.db.prepare(

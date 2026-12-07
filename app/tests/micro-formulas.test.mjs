@@ -16,6 +16,14 @@ import { createPrivateDirectory } from "../lib/sqlite/files.mjs";
 import { writePlan } from "../lib/persistence.mjs";
 import { createLocalServer } from "../server/application.mts";
 import { provisionAuthentication } from "../server/provision.mts";
+import {
+  validateMicroPackage,
+  previewMicroPackage,
+  buildMicroImportDraft,
+  compositionHash,
+  authorizedDatabasePolicies,
+} from "../features/microinsumos/domain/configuration-import.mjs";
+import { preparationOverview } from "../features/microinsumos/domain/preparations.mjs";
 const cmd = (type, payload) => ({ type, payload, request_id: randomUUID() });
 const payload = (extra = {}) => ({
   family: "ROSADO",
@@ -37,6 +45,148 @@ const activate = (s, id, family = "ROSADO") =>
     }),
     actor,
   );
+function syntheticPackage(packageId = "synthetic-nqp41") {
+  const catalog = Array.from({ length: 17 }, (_, i) => ({
+    operational_id: i < 13 ? i + 1 : i + 2,
+    name: `Synthetic ingredient ${i + 1}`,
+    aliases: [],
+  }));
+  const makeFormula = (family, total) => {
+    const dose = Math.floor((total - 150) / 16);
+    const lines = catalog.map((row, i) => ({
+      operational_id: row.operational_id,
+      dose_grams: i === 12 ? 150 : dose,
+    }));
+    lines[0].dose_grams += total - lines.reduce((sum, line) => sum + line.dose_grams, 0);
+    return { family, reference: `SYN-${family}`, expected_total_grams: total, lines };
+  };
+  return {
+    schema_version: 1,
+    package_id: packageId,
+    source_reference: "synthetic-test-source",
+    acceptance_profile: "NQP26-41-INITIAL",
+    catalog,
+    formulas: [makeFormula("ROSADO", 16650), makeFormula("VERDE_AMARILLO", 17450)],
+  };
+}
+test("NQP26-41 synthetic import: strict package, preview, drafts, replay and no stock effects", () => {
+  const before = fixture();
+  before.microIngredients = [];
+  before.microOpenings = [];
+  const packet = syntheticPackage();
+  const preview = previewMicroPackage(before, packet);
+  assert.equal(preview.can_import, true);
+  assert.equal(preview.catalog.new, 17);
+  const imported = buildMicroImportDraft(before, packet, actor, "2026-12-06T00:00:00.000Z");
+  assert.equal(imported.microIngredients.length, 17);
+  assert.equal(imported.microFormulas.length, 2);
+  assert.ok(imported.microFormulas.every((row) => row.published_at === null));
+  assert.deepEqual(imported.microOpenings, before.microOpenings);
+  assert.deepEqual(imported.microLedgers, before.microLedgers);
+  assert.deepEqual(imported.microReceipts, before.microReceipts);
+  assert.deepEqual(imported.microPreparations, before.microPreparations);
+  for (const table of [
+    "microOpenings",
+    "microReceipts",
+    "microReceiptLines",
+    "microLedgers",
+    "microValuationEvents",
+    "microPurchases",
+    "microPurchaseLines",
+    "inventoryMovements",
+    "expenses",
+    "productions",
+    "productionProducts",
+    "productionIngredients",
+    "productionCosts",
+    "productionJourneys",
+    "productionJourneyLines",
+    "productionJourneyLinks",
+  ])
+    assert.deepEqual(imported[table], before[table], table);
+  assert.deepEqual(
+    imported.microImportReceipts.map((row) => row.content_hash),
+    [preview.content_hash],
+  );
+  const repeated = previewMicroPackage(imported, packet);
+  assert.equal(repeated.replayed, true);
+  const incompatible = structuredClone(packet);
+  incompatible.catalog[0].operational_id = 14;
+  assert.throws(() => previewMicroPackage(imported, incompatible), /reservada/);
+  const malformed = structuredClone(packet);
+  malformed.catalog[0].operational_id = 14;
+  assert.throws(() => validateMicroPackage(malformed), /reservada/);
+  assert.equal(compositionHash(imported, imported.microFormulas[0]).length, 64);
+});
+test("NQP26-41 import commits atomically in SQLite and is idempotent", async (t) => {
+  const root = createPrivateDirectory(join(mkdtempSync(join(tmpdir(), "nqp41-import-")), "private"));
+  const file = join(root, "business.sqlite");
+  initializeDatabase(file);
+  const db = openSqliteDatabase(file);
+  const store = createStore(() => db);
+  const initial = fixture();
+  initial.microIngredients = [];
+  initial.microOpenings = [];
+  await store.persistState(null, initial);
+  t.after(() => db.close());
+  const packet = syntheticPackage("nqp41-sqlite-synthetic");
+  const preview = await store.previewMicroConfiguration(packet);
+  const result = await store.importMicroConfiguration(
+    packet,
+    identity,
+    preview.base_revision,
+    preview.content_hash,
+    "nqp41-import-1",
+  );
+  assert.equal(result.state.microImportReceipts.length, 1);
+  assert.equal((await store.loadState()).microFormulas.length, 2);
+  const repeated = await store.previewMicroConfiguration(packet);
+  assert.equal(repeated.replayed, true);
+  assert.equal(repeated.catalog.new, 0);
+  const check = inspectDatabase(file);
+  assert.equal(check.status, "managed");
+  assert.equal(check.pending.length, 0);
+  const raw = new (await import("node:sqlite")).DatabaseSync(file);
+  try {
+    assert.equal(raw.prepare("PRAGMA integrity_check").get().integrity_check, "ok");
+    assert.deepEqual(raw.prepare("PRAGMA foreign_key_check").all(), []);
+    assert.equal(raw.prepare("SELECT count(*) AS n FROM micro_import_receipts").get().n, 1);
+    assert.throws(() => raw.prepare("DELETE FROM micro_import_receipts").run(), /Immutable/);
+  } finally {
+    raw.close();
+  }
+});
+test("NQP26-41 failed late SQL statement rolls back catalogue, drafts, receipt and audit", async (t) => {
+  const root = createPrivateDirectory(join(mkdtempSync(join(tmpdir(), "nqp41-rollback-")), "private"));
+  const file = join(root, "business.sqlite");
+  initializeDatabase(file);
+  const db = openSqliteDatabase(file),
+    initial = fixture();
+  initial.microIngredients = [];
+  initial.microOpenings = [];
+  const store = createStore(() => db);
+  await store.persistState(null, initial);
+  t.after(() => db.close());
+  const before = await store.loadState(),
+    packet = syntheticPackage("nqp41-rollback-synthetic"),
+    preview = await store.previewMicroConfiguration(packet);
+  await db.batch([
+    db.prepare(
+      "CREATE TRIGGER fail_import_audit BEFORE INSERT ON audit WHEN json_extract(NEW.data,'$.action')='MICRO_CONFIGURATION_IMPORT' BEGIN SELECT RAISE(ABORT,'Injected late audit failure'); END",
+    ),
+  ]);
+  await assert.rejects(
+    store.importMicroConfiguration(
+      packet,
+      identity,
+      preview.base_revision,
+      preview.content_hash,
+      "nqp41-fail",
+    ),
+    /Injected late audit failure/,
+  );
+  assert.deepEqual(await store.loadState(), before);
+});
 test("microfórmulas: dos familias, historial separado, identidad estable y cero efectos colaterales", () => {
   const before = fixture();
   assert.deepEqual(Object.keys(MICRO_FAMILIES), ["ROSADO", "VERDE_AMARILLO"]);
@@ -105,6 +255,157 @@ test("microfórmulas: validación estricta, borrador incompleto, activos y permi
       ),
     /14/,
   );
+});
+test("NQP26-41 authorization events bind to active composition and revocation is append-only", () => {
+  const s = fixture();
+  let saved = save(s, {
+    lines: [
+      { micro_ingredient_id: "m1", dose_kg: "0.050" },
+      { micro_ingredient_id: "m2", dose_kg: "0.150" },
+    ],
+  });
+  let state = activate(saved.state, saved.result).state;
+  const formulaId = saved.result;
+  state = executeCommand(
+    state,
+    cmd("MICRO_FORMULA_AUTHORIZE", {
+      formula_id: formulaId,
+      family: "ROSADO",
+      reference: "sintética-01",
+      expected_revision: state.revision,
+    }),
+    actor,
+  ).state;
+  assert.equal(state.microAuthorizations.at(-1).decision, "AUTHORIZE");
+  state = executeCommand(
+    state,
+    cmd("MICRO_FORMULA_REVOKE", {
+      formula_id: formulaId,
+      family: "ROSADO",
+      reference: "sintética-02",
+      expected_revision: state.revision,
+    }),
+    actor,
+  ).state;
+  assert.deepEqual(
+    state.microAuthorizations.map((event) => event.decision),
+    ["AUTHORIZE", "REVOKE"],
+  );
+  assert.equal(state.config.micro_authorization_source, undefined);
+  assert.equal(state.audit.at(-1).action, "MICRO_FORMULA_REVOKE");
+  assert.equal(state.microAuthorizations.at(-1).reference_hash.length, 64);
+  for (const role of ["OPERATOR", "VIEWER"])
+    assert.throws(() =>
+      executeCommand(
+        state,
+        cmd("MICRO_FORMULA_AUTHORIZE", {
+          formula_id: formulaId,
+          family: "ROSADO",
+          reference: "x",
+          expected_revision: state.revision,
+        }),
+        { ...actor, role },
+      ),
+    );
+});
+test("NQP26-41 server.json cutover waits for both families and conflicts block preparation", () => {
+  let state = fixture();
+  const rosado = save(state, {
+    lines: [
+      { micro_ingredient_id: "m1", dose_kg: "0.050" },
+      { micro_ingredient_id: "m2", dose_kg: "0.150" },
+    ],
+  });
+  state = activate(rosado.state, rosado.result).state;
+  const verde = executeCommand(
+    state,
+    cmd("MICRO_FORMULA_SAVE", {
+      family: "VERDE_AMARILLO",
+      expected_version: 0,
+      lines: [
+        { micro_ingredient_id: "m1", dose_kg: "0.040" },
+        { micro_ingredient_id: "m2", dose_kg: "0.160" },
+      ],
+    }),
+    actor,
+  );
+  state = executeCommand(
+    verde.state,
+    cmd("MICRO_FORMULA_ACTIVATE", {
+      family: "VERDE_AMARILLO",
+      formula_id: verde.result,
+      expected_version: 1,
+    }),
+    actor,
+  ).state;
+  const legacyPolicies = state.microFormulas.map((formula) => ({
+    formula_id: formula.id,
+    family: formula.family,
+    reference: "synthetic-legacy-policy",
+    lines: state.microFormulaLines
+      .filter((line) => line.formula_id === formula.id)
+      .map(({ micro_ingredient_id, dose_grams }) => ({ micro_ingredient_id, dose_grams })),
+  }));
+  state = executeCommand(
+    state,
+    cmd("MICRO_FORMULA_AUTHORIZE", {
+      formula_id: rosado.result,
+      family: "ROSADO",
+      reference: "synthetic-approval-rosado",
+      expected_revision: state.revision,
+    }),
+    actor,
+  ).state;
+  assert.equal(state.config.micro_authorization_source, undefined);
+  assert.equal(authorizedDatabasePolicies(state, legacyPolicies).length, 2);
+  state = executeCommand(
+    state,
+    cmd("MICRO_FORMULA_AUTHORIZE", {
+      formula_id: verde.result,
+      family: "VERDE_AMARILLO",
+      reference: "synthetic-approval-verde",
+      expected_revision: state.revision,
+    }),
+    actor,
+  ).state;
+  assert.equal(state.config.micro_authorization_source, "SQLITE");
+  const transitioned = authorizedDatabasePolicies(state, legacyPolicies);
+  assert.equal(transitioned.length, 2);
+  assert.ok(transitioned.every((policy) => policy.reference.startsWith("DB:")));
+  state.config.micro_authorization_source = "CONFLICT";
+  assert.throws(
+    () =>
+      executeCommand(
+        state,
+        cmd("MICRO_PREPARATION_CREATE", {
+          family: "ROSADO",
+          formula_id: rosado.result,
+          nuclei: "20",
+          date: "2026-12-07",
+          expected_revision: state.revision,
+        }),
+        actor,
+        undefined,
+        { microPreparationPolicies: legacyPolicies },
+      ),
+    /AUTHORIZATION_MISMATCH/,
+  );
+});
+test("NQP26-41 family diagnostics disclose statuses only", () => {
+  const state = fixture();
+  const packet = syntheticPackage("diagnostic-only");
+  const imported = buildMicroImportDraft(
+    { ...state, microIngredients: [], microOpenings: [] },
+    packet,
+    actor,
+    "2026-12-06T00:00:00.000Z",
+  );
+  const overview = preparationOverview(imported, [], "2026-12-06T00:00:00.000Z");
+  assert.ok(
+    overview.diagnostics?.every((item) => ["DRAFT_PENDING", "CATALOG_INCOMPLETE"].includes(item.status)),
+  );
+  const publicText = JSON.stringify(overview.diagnostics);
+  assert.doesNotMatch(publicText, /Synthetic ingredient|SYN-|dose_grams/);
 });
 test("microfórmulas SQLite: migración0003, CAS dos conexiones, 17 líneas atómicas, replay y recovery", async (t) => {
   const root = createPrivateDirectory(join(mkdtempSync(join(tmpdir(), "nqp24-db-")), "private"));

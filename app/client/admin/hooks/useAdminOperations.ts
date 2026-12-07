@@ -43,6 +43,17 @@ export function useAdminOperations() {
     };
   }, []);
   useEffect(() => {
+    const refresh = (event: Event) => {
+      const value = (event as CustomEvent<{ state: AppState; actor: User }>).detail;
+      if (value?.state && value?.actor) {
+        setState(value.state);
+        setActor(value.actor);
+      }
+    };
+    window.addEventListener("nqp:state-refreshed", refresh);
+    return () => window.removeEventListener("nqp:state-refreshed", refresh);
+  }, []);
+  useEffect(() => {
     if (toast) {
       const toastTimeout = setTimeout(() => setToast(""), 5000);
       return () => clearTimeout(toastTimeout);

@@ -36,7 +36,7 @@ test(
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto(f.baseURL + "/#inventory/micros");
+    await page.goto(f.baseURL + "/#productions/formulas");
     const area = page.locator(".micro-formulas");
     const pink = area.getByRole("region", { name: "Fórmula Rosado", exact: true });
     await expect(area.getByText("Sin fórmula activa.", { exact: false })).toHaveCount(2);
@@ -149,7 +149,7 @@ test(
         200,
       );
       const read = await account.newPage();
-      await read.goto(f.baseURL + "/#inventory/micros");
+      await read.goto(f.baseURL + "/#productions/formulas");
       await expect(read.locator(".micro-formulas").getByRole("button")).toHaveCount(0);
       await expect(
         read.locator(".micro-formulas").getByText("Total: 221 g/núcleo", { exact: true }),

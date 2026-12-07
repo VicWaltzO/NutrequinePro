@@ -1,6 +1,5 @@
 import MicroPreparations from "./MicroPreparations";
 import { preparationWeight } from "./preparation-view";
-import MicroFormulas from "./MicroFormulas";
 import OperationalPurchases from "./OperationalPurchases";
 import HistoricalPurchases from "./HistoricalPurchases";
 import { orderNominal } from "@/shared/lib/nominal-order.mjs";
@@ -342,7 +341,6 @@ export default function MicroInventory({
           }}
         </SortableTable>
       )}
-      <MicroFormulas s={s} admin={admin} run={run} busy={busy} />
       <MicroPreparations s={s} run={run} busy={busy} />
       <OperationalPurchases s={s} admin={admin} run={run} busy={busy} />
       <HistoricalPurchases s={s} admin={admin} run={run} busy={busy} />

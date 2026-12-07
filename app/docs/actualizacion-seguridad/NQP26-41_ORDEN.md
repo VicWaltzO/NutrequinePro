@@ -1,68 +1,41 @@
-# NQP26-41 — Orden de implementación (pendiente de aprobación)
+# NQP26-41 — Orden de implementación funcional
 
-## Propósito
+## Autorización y alcance
 
-Habilitar la preparación empresarial explícita de microinsumos desde archivo privado, la gestión auditada de autorizaciones y una experiencia localizable desde Producción, sin cargar recetas en código, seeds, fixtures públicos o repositorios.
+La solicitud NQP26-41 del 6 de diciembre de 2026 autoriza la implementación local de F1–F5 en la rama `codex/nqp26-41-importacion-autorizada`. Se aplica el diseño recomendado: importación explícita de paquete privado, borradores, autorización separada en SQLite, transición compatible desde `servidor.json`, diagnóstico por familia y acceso de fórmulas en Producción.
 
-## Estado de autorización
+El paquete empresarial y una ruta de instalación real no fueron proporcionados. Por tanto, el trabajo y sus verificaciones usan datos sintéticos. No se accedió ni modificó una base empresarial. El cotejo de la composición real queda pendiente; no bloquea el desarrollo sintético.
 
-Esta orden es propuesta de trabajo. La primera ejecución está limitada a diseño/documentación por la sección 11 de la ficha. **No iniciar cambios funcionales hasta que las decisiones humanas de NQP26-41 estén resueltas y exista una autorización expresa para la fase de implementación.**
+## Invariantes
 
-No se dispone de ruta autorizada de una base empresarial. No acceder ni modificar rutas inferidas o por defecto. Usar exclusivamente fixtures SQLite efímeros/sintéticos hasta recibir autorización separada.
+1. El paquete privado se lee en memoria, con límites, esquema versionado y validación del servidor. Nunca se registra su contenido, alias, dosis o referencias empresariales.
+2. El perfil opcional `NQP26-41-INITIAL` permite validar el criterio inicial: 17 IDs operativos 1–13 y 15–18; ID14 reservado; Rosado 16.65 kg/núcleo y 333 kg/20; Verde/Amarillo 17.45 kg/núcleo y 349 kg/20; ID13 150 g/núcleo en ambas. Este perfil no es una restricción permanente para fórmulas futuras.
+3. Preview es de solo lectura y devuelve conflictos/códigos y conteos. Importación revalida contenido, hash y revisión base.
+4. El commit SQLite agrupa catálogo nuevo, versiones borrador, recibo e historial auditado. Paquete repetido con el mismo hash es idempotente; con hash distinto se rechaza. Cualquier fallo revierte el conjunto.
+5. Importar no activa ni autoriza fórmulas y no modifica openings, ledger, compras, recibos, movimientos, costos, existencias, producciones o snapshots.
+6. Publicación es una acción separada. Autorizar y revocar son decisiones ADMIN auditables mediante eventos append-only. La composición se resume con hash; la referencia de aprobación no se guarda en texto legible.
+7. Políticas heredadas continúan efectivas hasta un corte SQLite explícito. No se sincronizan al inicio. La discrepancia entre fuentes bloquea preparación.
+8. Las respuestas de diagnóstico no contienen composición ni referencia comercial. Los avisos globales permanecen compactos y contraídos.
+9. Sin push, merge, despliegue o cambios empresariales reales.
 
-## Invariantes no negociables
+## Fases
 
-1. No incorporar los nombres, alias, dosis o referencias comerciales privados a código, seed, fixture público, bundle, documentación pública, logs o evidencia versionada.
-2. Mantener ID operativo 14 reservado y la identidad operativa 1–13, 15–18 cuando se coteje el paquete autorizado.
-3. Validar composición renglón por renglón además de 16.65 kg/núcleo Rosado, 17.45 kg/núcleo Verde/Amarillo, 333/349 kg por 20 y 0.15 kg/núcleo para Lipidol Prime en ambas. Los totales no sustituyen la validación individual.
-4. Fórmula importada comienza como borrador. Guardar/publicar no concede autorización de preparación; autorización/revocación es acción ADMIN explícita trazable.
-5. Una sola transacción: fallos de validación, CAS, FK, trigger, auditoría o idempotencia no dejan escrituras parciales. Mismo `package_id` + hash canónico no duplica; ID repetido con contenido distinto rechaza.
-6. Importar no crea ni corrige existencias, openings, ledger, compras, movimientos, recibos, costos o producciones. No tocar historia ni snapshots previos.
-7. Conservar FK, snapshots inmutables, permisos de servidor, CSRF, CAS, auditoría no sensible y revisión/restauración de backup.
-8. No desplegar, intervenir servidor externo ni fusionar PR.
+### F1 — Esquema y validación
 
-## Secuencia ordenada
+Migración aditiva 0013 para eventos de autorización y recibos de importación; estructuras JSON estrictas, hash canónico compartido, preflight de catálogo, familias, ID operativo, suma, conflictos e idempotencia.
 
-### F0 — Decisiones y fuente
+### F2 — Transacción y auditoría
 
-- Resolver las siete decisiones enumeradas en `NQP26-41_DISENO_TECNICO.md`.
-- Recibir paquete oficial y referencia de aceptación por canal privado seguro; si no, limitar la verificación de composición a una ejecución temporal autorizada con limpieza/verificación de artefactos.
-- Para diagnóstico de la instalación del hallazgo, registrar la ruta explícitamente autorizada y usar conexión read-only; reportar solo conteos/estados/códigos, nunca recetas o credenciales.
-- Resultado: acta de decisiones y matriz de reglas aprobada. Bloqueante para F1.
-
-### F1 — Esquema y validación pura
-
-- Añadir versión de paquete y estructuras de validación estrictas.
-- Diseñar migración SQLite aditiva para recibo/idempotencia e historial append-only de autorización, solo si se aprobó DB como autoridad.
-- Añadir preflight que compare catálogo/fórmulas con estado actual y devuelva plan sin escritura, huella, revisión base, filas nuevas/idénticas/conflictivas y errores sanitizados.
-- Comprobar sumas por familia y reglas individuales con fuente privada inyectada temporalmente; ningún fixture versionado contiene esos datos.
-
-### F2 — Commit transaccional
-
-- Añadir operación de servidor restringida a ADMIN activo; revalidar archivo, rol, revisión/hash y reglas en la misma frontera transaccional que escribe.
-- Escribir catálogo, snapshots borrador, cabeceras necesarias, recibo e historial/auditoría juntos; CAS/replay a través de la infraestructura existente.
-- Hacer rollback ante cada etapa inyectable de fallo y probar segunda ejecución idempotente.
-- No activar/autorizar recetas durante importación. Separar acciones explícitas y auditar autorización/revocación minimizando datos.
+Importación ADMIN restringida, CAS por revisión de settings, rollback SQLite, recibo hash/conteos/actor, publicación existente y eventos explícitos de autorización/revocación. Las rutas sensibles no pasan por el auditor genérico de comandos.
 
 ### F3 — API y UI
 
-- Proteger endpoint de preflight/import con autenticación, CSRF y autorización server-side ADMIN; lecturas diagnósticas exponen únicamente estados/códigos permitidos.
-- Montar `MicroFormulas` compartido en Producción → Fórmulas junto a macrofórmulas. Mantener catálogo/compras/movimientos/existencias en Inventario → Microinsumos.
-- Añadir importador ADMIN con previsualización, conflictos bloqueantes, revisión/CAS, confirmación explícita y resultado resumido. No almacenar archivo subido.
-- Agrupar y contraer avisos inicialmente, separar fallo de configuración, autorización, mínimos preventivos y suficiencia por orden; proveer rutas contextuales.
+Preview e importación ADMIN con CSRF y límite de payload; guía inicial; `MicroFormulas` compartido en Producción → Fórmulas; Inventario mantiene catálogo, existencias, compras y movimientos; diagnóstico granular y CTA contextual.
 
 ### F4 — Aceptación y revisión
 
-- Completar 17 controles de `NQP26-41_MATRIZ.csv` en unit, integración, SQLite, API y Playwright E2E.
-- Ejecutar suite de proyecto desde `app/`: test, check, lint, build, format:check, test:e2e; usar exclusivamente instalaciones efímeras.
-- Ejecutar `PRAGMA foreign_key_check`, `integrity_check`, comparación de huella, snapshot de tablas históricas y restore en copia sintética.
-- Revisión independiente de seguridad, privacidad, transacción y no regresión; corregir y repetir controles afectados.
+Controles A01–A24 en `NQP26-41_MATRIZ.csv`. Pruebas unitarias, integración SQLite/API y Playwright sobre datos sintéticos. La revisión técnica/independiente se documenta y cualquier hallazgo abierto queda explícito.
 
 ### F5 — Entrega
 
-- Actualizar reporte/matriz con resultados, SHAs, controles, exclusiones y limitaciones. Entregar evidencias reproducibles saneadas; nunca adjuntar base, archivo empresarial o captura sensible.
-- Dejar cambios en rama de trabajo para revisión. No crear/fusionar PR ni desplegar en esta orden; solicitar autorización humana para integración en una fase posterior.
-
-## Salida de fase 1 (esta tarea)
-
-Se entregan solamente diagnóstico, diseño, esta orden y matriz inicial. Código funcional sin modificar; importaciones/base empresarial sin tocar. Las decisiones y fuente autorizada son prerrequisitos explícitos para continuar.
+Reporte, matriz, bitácora, resultados, revisión independiente y ZIP de revisión sanitizado en rutas permanentes. Commit local seleccionado. Integración posterior requiere aprobación humana; aquí no se hace push, merge o deploy.

@@ -1,4 +1,6 @@
 export const TABLES = [
+  "microAuthorizations",
+  "microImportReceipts",
   "users",
   "customers",
   "sites",
@@ -53,6 +55,8 @@ export const SQL_NAMES = Object.fromEntries(
   TABLES.map((t) => [t, t.replace(/[A-Z]/g, (c) => "_" + c.toLowerCase())]),
 );
 export const RELATIONS = {
+  microAuthorizations: ["formula_id", "family"],
+  microImportReceipts: [],
   millClosures: [
     "journey_id",
     "line_id",

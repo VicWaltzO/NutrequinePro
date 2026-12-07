@@ -60,6 +60,7 @@ import {
 import { saleDeliveryDateUpdate } from "../features/ventas/domain/update-delivery-date.mjs";
 import { saleCoverageAdopt } from "../features/ventas/domain/adopt-coverage.mjs";
 import { operationalSave } from "../features/microinsumos/domain/operational-purchases.mjs";
+import { decideMicroAuthorization } from "../features/microinsumos/domain/configuration-import.mjs";
 const handlers = {
   MICRO_RECEIPT_RECTIFY: microReceiptRectify,
   MICRO_PREPARATION_RECTIFY: microPreparationRectify,
@@ -81,6 +82,8 @@ const handlers = {
   MICRO_PREPARATION_CREATE: microPreparationCreate,
   MICRO_FORMULA_SAVE: microFormulaSave,
   MICRO_FORMULA_ACTIVATE: microFormulaActivate,
+  MICRO_FORMULA_AUTHORIZE: (context) => decideMicroAuthorization(context, "AUTHORIZE"),
+  MICRO_FORMULA_REVOKE: (context) => decideMicroAuthorization(context, "REVOKE"),
   MICRO_RECEIPT_SAVE: operationalSave,
   MICRO_PURCHASE_SAVE: historicalSave,
   MICRO_PURCHASE_CANCEL: historicalCancel,
