@@ -1,36 +1,63 @@
-# NQP26-41 — Reporte de diagnóstico y diseño inicial
+# NQP26-41 — Correcciones localizadas y verificación final
 
-## Alcance ejecutado
+Fecha: 7 de diciembre de 2026. Rama: `codex/nqp26-41-importacion-autorizada`.
+Línea base verificada: `91f5576c8e629f5817d06003d9b1074ee15bb2de`.
+El checkout ya contenía eliminaciones y archivos locales ajenos; se preservaron.
+No se usaron worktrees ni se modificaron rutas fuera de `app/`.
 
-Se revisó la ficha NQP26-41 aportada, las instrucciones de `app/AGENTS.md`, el commit NQP26-40 `b56c5ea`, el diagnóstico previo y los componentes/contratos de microfórmulas, autorización, alertas, importación y navegación existentes.
+## Correcciones
 
-Se cumplió la puerta de aprobación de la sección 11: esta entrega comprende únicamente diagnóstico, diseño técnico, orden de implementación y matriz inicial. No se modificó código funcional, configuración, base de datos ni historial empresarial. No se creó una importación, no se publicaron ni autorizaron fórmulas, no se desplegó y no se fusionó un PR.
+- El cambio de fuente de autorización a SQLite ahora exige autorización vigente
+  para la fórmula publicada activa de **cada** familia. Una decisión histórica
+  de una versión sustituida no satisface el corte.
+- La vista previa detecta composición idéntica de la misma familia importada
+  desde otro paquete; el mismo paquete y hash conserva replay idempotente.
+- La guía ADMIN permanece accesible en el dashboard aunque el catálogo tenga 17
+  filas. Consulta los diagnósticos del servidor y muestra pasos pendientes por
+  familia con acceso directo a catálogo o fórmulas. Existencias se mantienen
+  separadas.
+- Se reconciliaron los controles A01–A24 y se trazaron evidencias de las
+  revisiones adicionales en `NQP26-41_RECONCILIACION.md`.
+- Se añadieron un paquete JSON estrictamente sintético y el procedimiento de
+  preparación privada, sin recetas empresariales ni dosis reales.
 
-## Resultado
+## Contratos y evidencia
 
-- La base concreta del aviso no se inspeccionó: la ficha no contiene una ruta de base ni autorización específica para abrir una. Se documentó qué evidencia read-only se necesita, sin inferir rutas ni abrir bases locales.
-- La autorización actual es una lista de políticas privadas en `servidor.json`; ausente equivale a lista vacía. Cada política ata `formula_id`, familia, referencia y conjunto exacto de dosis. Es fuerte frente a composición implícita, pero cada cambio operativo requiere edición privada/reinicio y la app no puede mostrar quién autorizó o revocó desde UI.
-- Se recomienda migración explícita a autorización append-only en SQLite, con actor, fecha, referencia minimizada y digest calculado desde líneas publicadas. El JSON no se sincroniza automáticamente al inicio. Durante transición, conflictos entre archivo y BD bloquean nuevas operaciones hasta resolución documentada. Esta decisión requiere aprobación humana antes de código.
-- Se propone paquete JSON empresarial privado con prevalidación, vista previa revisable, política no destructiva, confirmación ADMIN, transacción SQLite única, CAS, idempotencia por `package_id`+hash, auditoría minimizada y rollback ante fallo precommit. La importación produce borradores; publicar y autorizar siguen siendo acciones separadas.
-- Se recomienda reutilizar el componente `MicroFormulas` en Producción → Fórmulas y mantener el catálogo/compra/movimientos/existencias en Inventario → Microinsumos. No duplicar editor/estado.
-- La alerta debe distinguir configuración inicial, catálogo, fórmula activa/borrador, autorización, ingrediente/referencia y stock preventivo; mostrar estados de una orden aparte. La presentación compacta/contraída y las acciones por rol no deben ocultar problemas.
-- Los totales y requisitos especificados se preservan: 16.65 y 17.45 kg por núcleo, 333 y 349 kg por 20; Lipidol Prime ID13 0.15 kg/núcleo en ambas. Para aceptar composición se requiere comparación individual de cada línea contra fuente empresarial autorizada; la suma por sí sola no certifica la receta.
+La publicación de fórmula no concede autorización. La autorización y revocación
+son eventos ADMIN append-only vinculados al hash de composición. Crear una
+preparación, asignar y confirmar consultan una autorización efectiva en el mismo
+estado transaccional; tras revocar, una pendiente o asignada no puede avanzar
+hasta una nueva autorización. No se reescriben asignaciones, confirmaciones,
+consumos ni costos ya registrados. CAS por revisión y transacción SQLite
+serializan decisiones concurrentes; el replay de comandos se coteja antes de
+persistir.
 
-## Decisiones que bloquean implementación
+La composición de un borrador futuro no queda atada al perfil de aceptación
+inicial. El perfil `NQP26-41-INITIAL` sigue siendo opcional y valida únicamente
+los criterios iniciales. Las pruebas usan fixtures sintéticos y no acreditan la
+composición empresarial.
 
-1. Autorizar BD como fuente de autorizaciones, incluida migración y política de discrepancia frente a `servidor.json`.
-2. Definir quién puede autorizar/revocar y qué evidencia/folio se conserva.
-3. Aprobar el esquema del paquete, alias y política de actualización de identidades existentes.
-4. Confirmar borrador inicial y separación obligatoria de publicación y autorización.
-5. Aprobar ubicación compartida de `MicroFormulas` en Producción → Fórmulas.
-6. Aprobar estados/precedencia del diagnóstico y separación de mínimos preventivos frente a stock suficiente para una orden.
-7. Para cerrar causa en instalación concreta, proporcionar ruta y autorización de consulta solo lectura por canal privado. No enviar secretos ni recetas por Git o reporte público.
+## Transición JSON–SQLite
 
-## Artefactos
+No hay sincronización automática al arrancar. Antes del corte se conserva la
+compatibilidad heredada; el conflicto JSON/SQLite bloquea nuevas preparaciones.
+El corte explícito ADMIN convierte las políticas JSON exactas y vigentes en
+eventos SQLite auditados, incluidas las de fórmulas históricas; no copia una
+política que ya tenga revocación ni resuelve un conflicto a favor de una fuente.
+Después del corte, SQLite es la fuente operativa y el JSON deja de autorizar.
+Las nuevas versiones no heredan autorización. Configuraciones privadas no
+relacionadas, incluidas las políticas de sustitución, siguen en su flujo
+aprobado.
 
-- `NQP26-41_DISENO_TECNICO.md`: arquitectura, alternativas, riesgos, decisiones y fases.
-- `NQP26-41_ORDEN.md`: secuencia ordenada y bloqueos antes de tocar código.
-- `NQP26-41_MATRIZ.csv`: un control diagnóstico y 17 controles de aceptación.
-- `NQP26-41_REPORTE.md`: resumen de esta primera entrega.
+## Pendientes empresariales y limitaciones
 
-No se incluye un ZIP de evidencias porque esta fase fue documental y no se ejecutaron importaciones ni pruebas de implementación. Los controles quedan propuestos, no aprobados ni ejecutados. La evidencia de diagnóstico corresponde al código y a los contratos NQP26 referenciados en el diseño; no se modifica la receta empresarial ni se reproduce en los entregables.
+A01, A03, A04 y A05 permanecen pendientes de una fuente autorizada. No se
+proporcionó el paquete empresarial ni una ruta autorizada de instalación; no se
+leyó ni modificó base empresarial, no se cotejó una receta real y no se
+calcularon costos o existencias ficticias.
+
+La revisión independiente y los resultados de prueba finales se consignan en la
+reconciliación y en el informe de resultados de esta corrección. No se hizo
+push, merge, despliegue ni integración a `main`.
+
+Resultados de verificación y dictamen independiente final: NQP26-41_RESULTADOS_CORRECCION.md y NQP26-41_REVISION_INDEPENDIENTE.md.

@@ -118,7 +118,7 @@ export default function AdminWorkspace({
           {error}
         </div>
       )}
-      {view === "dashboard" && admin && state.microIngredients.length < 17 && (
+      {view === "dashboard" && admin && (
         <MicroConfigurationGuide
           state={state}
           admin={admin}

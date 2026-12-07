@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "package_id": "SINTETICO-NO-OPERACIONAL-001",
+  "source_reference": "SINTETICO-NO-OPERACIONAL",
+  "catalog": [
+    { "operational_id": 1, "name": "EJEMPLO-FICTICIO-ID1", "aliases": [] },
+    { "operational_id": 2, "name": "EJEMPLO-FICTICIO-ID2", "aliases": [] },
+    { "operational_id": 3, "name": "EJEMPLO-FICTICIO-ID3", "aliases": [] },
+    { "operational_id": 4, "name": "EJEMPLO-FICTICIO-ID4", "aliases": [] },
+    { "operational_id": 5, "name": "EJEMPLO-FICTICIO-ID5", "aliases": [] },
+    { "operational_id": 6, "name": "EJEMPLO-FICTICIO-ID6", "aliases": [] },
+    { "operational_id": 7, "name": "EJEMPLO-FICTICIO-ID7", "aliases": [] },
+    { "operational_id": 8, "name": "EJEMPLO-FICTICIO-ID8", "aliases": [] },
+    { "operational_id": 9, "name": "EJEMPLO-FICTICIO-ID9", "aliases": [] },
+    { "operational_id": 10, "name": "EJEMPLO-FICTICIO-ID10", "aliases": [] },
+    { "operational_id": 11, "name": "EJEMPLO-FICTICIO-ID11", "aliases": [] },
+    { "operational_id": 12, "name": "EJEMPLO-FICTICIO-ID12", "aliases": [] },
+    { "operational_id": 13, "name": "EJEMPLO-FICTICIO-ID13", "aliases": [] },
+    { "operational_id": 15, "name": "EJEMPLO-FICTICIO-ID15", "aliases": [] },
+    { "operational_id": 16, "name": "EJEMPLO-FICTICIO-ID16", "aliases": [] },
+    { "operational_id": 17, "name": "EJEMPLO-FICTICIO-ID17", "aliases": [] },
+    { "operational_id": 18, "name": "EJEMPLO-FICTICIO-ID18", "aliases": [] }
+  ],
+  "formulas": [
+    {
+      "family": "ROSADO",
+      "reference": "EJEMPLO-NO-OPERACIONAL-ROSADO",
+      "expected_total_grams": 17,
+      "lines": [
+        { "operational_id": 1, "dose_grams": 1 },
+        { "operational_id": 2, "dose_grams": 1 },
+        { "operational_id": 3, "dose_grams": 1 },
+        { "operational_id": 4, "dose_grams": 1 },
+        { "operational_id": 5, "dose_grams": 1 },
+        { "operational_id": 6, "dose_grams": 1 },
+        { "operational_id": 7, "dose_grams": 1 },
+        { "operational_id": 8, "dose_grams": 1 },
+        { "operational_id": 9, "dose_grams": 1 },
+        { "operational_id": 10, "dose_grams": 1 },
+        { "operational_id": 11, "dose_grams": 1 },
+        { "operational_id": 12, "dose_grams": 1 },
+        { "operational_id": 13, "dose_grams": 1 },
+        { "operational_id": 15, "dose_grams": 1 },
+        { "operational_id": 16, "dose_grams": 1 },
+        { "operational_id": 17, "dose_grams": 1 },
+        { "operational_id": 18, "dose_grams": 1 }
+      ]
+    },
+    {
+      "family": "VERDE_AMARILLO",
+      "reference": "EJEMPLO-NO-OPERACIONAL-VERDE-AMARILLO",
+      "expected_total_grams": 17,
+      "lines": [
+        { "operational_id": 1, "dose_grams": 1 },
+        { "operational_id": 2, "dose_grams": 1 },
+        { "operational_id": 3, "dose_grams": 1 },
+        { "operational_id": 4, "dose_grams": 1 },
+        { "operational_id": 5, "dose_grams": 1 },
+        { "operational_id": 6, "dose_grams": 1 },
+        { "operational_id": 7, "dose_grams": 1 },
+        { "operational_id": 8, "dose_grams": 1 },
+        { "operational_id": 9, "dose_grams": 1 },
+        { "operational_id": 10, "dose_grams": 1 },
+        { "operational_id": 11, "dose_grams": 1 },
+        { "operational_id": 12, "dose_grams": 1 },
+        { "operational_id": 13, "dose_grams": 1 },
+        { "operational_id": 15, "dose_grams": 1 },
+        { "operational_id": 16, "dose_grams": 1 },
+        { "operational_id": 17, "dose_grams": 1 },
+        { "operational_id": 18, "dose_grams": 1 }
+      ]
+    }
+  ]
+}

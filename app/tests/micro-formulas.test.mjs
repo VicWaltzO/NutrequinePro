@@ -22,6 +22,8 @@ import {
   buildMicroImportDraft,
   compositionHash,
   authorizedDatabasePolicies,
+  familyDiagnostics,
+  OPERATIONAL_IDS,
 } from "../features/microinsumos/domain/configuration-import.mjs";
 import { preparationOverview } from "../features/microinsumos/domain/preparations.mjs";
 const cmd = (type, payload) => ({ type, payload, request_id: randomUUID() });
@@ -110,6 +112,17 @@ test("NQP26-41 synthetic import: strict package, preview, drafts, replay and no 
   );
   const repeated = previewMicroPackage(imported, packet);
   assert.equal(repeated.replayed, true);
+  const otherPackage = structuredClone(packet);
+  otherPackage.package_id = "synthetic-nqp41-other-package";
+  const duplicate = previewMicroPackage(imported, otherPackage);
+  assert.equal(duplicate.can_import, false);
+  assert.ok(duplicate.conflicts.some((row) => row.kind === "DUPLICATE_COMPOSITION_OTHER_PACKAGE"));
+  const futureFormula = structuredClone(packet);
+  delete futureFormula.acceptance_profile;
+  futureFormula.package_id = "synthetic-nqp41-future-formula";
+  futureFormula.formulas[0].lines[0].dose_grams++;
+  futureFormula.formulas[0].lines[1].dose_grams--;
+  assert.equal(validateMicroPackage(futureFormula).formulas[0].expected_total_grams, 16650);
   const incompatible = structuredClone(packet);
   incompatible.catalog[0].operational_id = 14;
   assert.throws(() => previewMicroPackage(imported, incompatible), /reservada/);
@@ -338,14 +351,57 @@ test("NQP26-41 server.json cutover waits for both families and conflicts block p
     }),
     actor,
   ).state;
-  const legacyPolicies = state.microFormulas.map((formula) => ({
-    formula_id: formula.id,
-    family: formula.family,
-    reference: "synthetic-legacy-policy",
-    lines: state.microFormulaLines
-      .filter((line) => line.formula_id === formula.id)
-      .map(({ micro_ingredient_id, dose_grams }) => ({ micro_ingredient_id, dose_grams })),
-  }));
+  const legacyPolicies = state.microFormulas
+    .filter((formula) => formula.published_at)
+    .map((formula) => ({
+      formula_id: formula.id,
+      family: formula.family,
+      reference: "synthetic-legacy-policy",
+      lines: state.microFormulaLines
+        .filter((line) => line.formula_id === formula.id)
+        .map(({ micro_ingredient_id, dose_grams }) => ({ micro_ingredient_id, dose_grams })),
+    }));
+  // An authorization on a now-superseded version must not count as cutover
+  // coverage for the active family formula.
+  state = executeCommand(
+    state,
+    cmd("MICRO_FORMULA_AUTHORIZE", {
+      formula_id: verde.result,
+      family: "VERDE_AMARILLO",
+      reference: "synthetic-approval-old-verde",
+      expected_revision: state.revision,
+    }),
+    actor,
+  ).state;
+  const nextVerde = executeCommand(
+    state,
+    cmd("MICRO_FORMULA_SAVE", {
+      family: "VERDE_AMARILLO",
+      expected_version: state.microFormulaHeads.find((h) => h.family === "VERDE_AMARILLO").version,
+      lines: [
+        { micro_ingredient_id: "m1", dose_kg: "0.045" },
+        { micro_ingredient_id: "m2", dose_kg: "0.155" },
+      ],
+    }),
+    actor,
+  );
+  state = executeCommand(
+    nextVerde.state,
+    cmd("MICRO_FORMULA_ACTIVATE", {
+      family: "VERDE_AMARILLO",
+      formula_id: nextVerde.result,
+      expected_version: nextVerde.state.microFormulaHeads.find((h) => h.family === "VERDE_AMARILLO").version,
+    }),
+    actor,
+  ).state;
+  const legacyOnly = structuredClone(state);
+  const oldGreenEventIds = legacyOnly.microAuthorizations
+    .filter((event) => event.formula_id === verde.result)
+    .map((event) => event.id);
+  legacyOnly.microAuthorizations = legacyOnly.microAuthorizations.filter(
+    (event) => event.formula_id !== verde.result,
+  );
+  legacyOnly.audit = legacyOnly.audit.filter((event) => !oldGreenEventIds.includes(event.entity_id));
   state = executeCommand(
     state,
     cmd("MICRO_FORMULA_AUTHORIZE", {
@@ -361,7 +417,7 @@ test("NQP26-41 server.json cutover waits for both families and conflicts block p
   state = executeCommand(
     state,
     cmd("MICRO_FORMULA_AUTHORIZE", {
-      formula_id: verde.result,
+      formula_id: nextVerde.result,
       family: "VERDE_AMARILLO",
       reference: "synthetic-approval-verde",
       expected_revision: state.revision,
@@ -370,7 +426,7 @@ test("NQP26-41 server.json cutover waits for both families and conflicts block p
   ).state;
   assert.equal(state.config.micro_authorization_source, "SQLITE");
   const transitioned = authorizedDatabasePolicies(state, legacyPolicies);
-  assert.equal(transitioned.length, 2);
+  assert.equal(transitioned.length, 3);
   assert.ok(transitioned.every((policy) => policy.reference.startsWith("DB:")));
   state.config.micro_authorization_source = "CONFLICT";
   assert.throws(
@@ -390,6 +446,98 @@ test("NQP26-41 server.json cutover waits for both families and conflicts block p
       ),
     /AUTHORIZATION_MISMATCH/,
   );
+
+  let adopted = executeCommand(
+    legacyOnly,
+    cmd("MICRO_FORMULA_AUTHORIZE", {
+      formula_id: rosado.result,
+      family: "ROSADO",
+      reference: "synthetic-adopt-rosado",
+      expected_revision: legacyOnly.revision,
+    }),
+    actor,
+    undefined,
+    { microPreparationPolicies: legacyPolicies },
+  ).state;
+  adopted = executeCommand(
+    adopted,
+    cmd("MICRO_FORMULA_AUTHORIZE", {
+      formula_id: nextVerde.result,
+      family: "VERDE_AMARILLO",
+      reference: "synthetic-adopt-verde",
+      expected_revision: adopted.revision,
+    }),
+    actor,
+    undefined,
+    { microPreparationPolicies: legacyPolicies },
+  ).state;
+  assert.equal(adopted.config.micro_authorization_source, "SQLITE");
+  assert.ok(
+    adopted.microAuthorizations.some(
+      (event) => event.formula_id === verde.result && event.decision === "AUTHORIZE",
+    ),
+  );
+  assert.ok(adopted.audit.some((event) => event.action === "MICRO_FORMULA_AUTHORIZATION_ADOPT"));
+
+  const revokedLegacy = structuredClone(legacyOnly);
+  const oldComposition = compositionHash(
+    revokedLegacy,
+    revokedLegacy.microFormulas.find((row) => row.id === verde.result),
+  );
+  for (const decision of ["AUTHORIZE", "REVOKE"]) {
+    const event = {
+      id: randomUUID(),
+      formula_id: verde.result,
+      family: "VERDE_AMARILLO",
+      composition_hash: oldComposition,
+      decision,
+      reference_hash: "f".repeat(64),
+      created_at: "2026-12-07T00:00:00.000Z",
+      created_by: actor.id,
+    };
+    revokedLegacy.microAuthorizations.push(event);
+    revokedLegacy.audit.push({
+      id: randomUUID(),
+      action: decision === "AUTHORIZE" ? "MICRO_FORMULA_AUTHORIZE" : "MICRO_FORMULA_REVOKE",
+      entity_id: event.id,
+      payload: { formula_id: verde.result, family: event.family, composition_hash: oldComposition },
+      actor_name: actor.name,
+      actor_role: actor.role,
+      created_at: event.created_at,
+      created_by: actor.id,
+    });
+  }
+  const revokedCutoverFirst = executeCommand(
+    revokedLegacy,
+    cmd("MICRO_FORMULA_AUTHORIZE", {
+      formula_id: rosado.result,
+      family: "ROSADO",
+      reference: "synthetic-revoke-guard-rosado",
+      expected_revision: revokedLegacy.revision,
+    }),
+    actor,
+    undefined,
+    { microPreparationPolicies: legacyPolicies },
+  ).state;
+  const beforeRejectedCutover = structuredClone(revokedCutoverFirst);
+  assert.throws(
+    () =>
+      executeCommand(
+        revokedCutoverFirst,
+        cmd("MICRO_FORMULA_AUTHORIZE", {
+          formula_id: nextVerde.result,
+          family: "VERDE_AMARILLO",
+          reference: "synthetic-revoke-guard-verde",
+          expected_revision: revokedCutoverFirst.revision,
+        }),
+        actor,
+        undefined,
+        { microPreparationPolicies: legacyPolicies },
+      ),
+    /AUTHORIZATION_MISMATCH/,
+  );
+  assert.deepEqual(revokedCutoverFirst, beforeRejectedCutover);
+  assert.equal(revokedCutoverFirst.config.micro_authorization_source, undefined);
 });
 test("NQP26-41 family diagnostics disclose statuses only", () => {
   const state = fixture();
@@ -406,6 +554,38 @@ test("NQP26-41 family diagnostics disclose statuses only", () => {
   );
   const publicText = JSON.stringify(overview.diagnostics);
   assert.doesNotMatch(publicText, /Synthetic ingredient|SYN-|dose_grams/);
+});
+test("NQP26-41 guide reports a newer draft while the current formula remains ready", () => {
+  let initial = fixture();
+  for (const id of OPERATIONAL_IDS.filter(
+    (operationalId) => !initial.microIngredients.some((row) => row.operational_id === operationalId),
+  ))
+    initial.microIngredients.push({
+      id: `guide-synthetic-${id}`,
+      operational_id: id,
+      name: `Synthetic guide ingredient ${id}`,
+      unit: "KG",
+      is_active: true,
+      known_price_per_kg: null,
+    });
+  const saved = save(initial, {});
+  let state = activate(saved.state, saved.result).state;
+  state = executeCommand(
+    state,
+    cmd("MICRO_FORMULA_AUTHORIZE", {
+      formula_id: saved.result,
+      family: "ROSADO",
+      reference: "synthetic-active-approval",
+      expected_revision: state.revision,
+    }),
+    actor,
+  ).state;
+  state = save(state, {
+    expected_version: state.microFormulaHeads.find((head) => head.family === "ROSADO").version,
+  }).state;
+  const rosado = familyDiagnostics(state, []).find((row) => row.family === "ROSADO");
+  assert.equal(rosado.status, "READY");
+  assert.ok(rosado.reasons.includes("DRAFT_PENDING"));
 });
 test("microfórmulas SQLite: migración0003, CAS dos conexiones, 17 líneas atómicas, replay y recovery", async (t) => {
   const root = createPrivateDirectory(join(mkdtempSync(join(tmpdir(), "nqp24-db-")), "private"));
@@ -467,6 +647,80 @@ test("microfórmulas SQLite: migración0003, CAS dos conexiones, 17 líneas ató
     [a, b].map((st) => st.runCommand(cmd("MICRO_FORMULA_SAVE", { ...p, expected_version: 2 }), identity)),
   );
   assert.equal(race.filter((r) => r.status === "fulfilled").length, 1);
+  let concurrentState = await a.loadState();
+  const greenDraft = await a.runCommand(
+    cmd("MICRO_FORMULA_SAVE", { family: "VERDE_AMARILLO", expected_version: 0, lines: p.lines }),
+    identity,
+  );
+  const greenActive = await a.runCommand(
+    cmd("MICRO_FORMULA_ACTIVATE", {
+      family: "VERDE_AMARILLO",
+      formula_id: greenDraft.result,
+      expected_version: greenDraft.state.microFormulaHeads.find((h) => h.family === "VERDE_AMARILLO").version,
+    }),
+    identity,
+  );
+  const authSnapshot = greenActive.state;
+  const authorizeRosado = cmd("MICRO_FORMULA_AUTHORIZE", {
+    formula_id: draft,
+    family: "ROSADO",
+    reference: "synthetic-concurrent-rosado",
+    expected_revision: authSnapshot.revision,
+  });
+  const authorizeVerde = cmd("MICRO_FORMULA_AUTHORIZE", {
+    formula_id: greenDraft.result,
+    family: "VERDE_AMARILLO",
+    reference: "synthetic-concurrent-verde",
+    expected_revision: authSnapshot.revision,
+  });
+  const authorizationRace = await Promise.allSettled([
+    a.runCommand(authorizeRosado, identity),
+    b.runCommand(authorizeVerde, identity),
+  ]);
+  assert.equal(authorizationRace.filter((result) => result.status === "fulfilled").length, 1);
+  const afterOneAuthorization = await a.loadState();
+  assert.equal(afterOneAuthorization.microAuthorizations.length, 1);
+  const loser = authorizationRace[0].status === "rejected" ? authorizeRosado : authorizeVerde;
+  const loserStore = authorizationRace[0].status === "rejected" ? a : b;
+  await loserStore.runCommand(
+    { ...loser, payload: { ...loser.payload, expected_revision: afterOneAuthorization.revision } },
+    identity,
+  );
+  concurrentState = await a.loadState();
+  assert.equal(concurrentState.microAuthorizations.length, 2);
+  assert.equal(concurrentState.config.micro_authorization_source, "SQLITE");
+  const revocationSnapshot = concurrentState;
+  const revokeRosado = cmd("MICRO_FORMULA_REVOKE", {
+    formula_id: draft,
+    family: "ROSADO",
+    reference: "synthetic-revoke-rosado",
+    expected_revision: revocationSnapshot.revision,
+  });
+  const revokeVerde = cmd("MICRO_FORMULA_REVOKE", {
+    formula_id: greenDraft.result,
+    family: "VERDE_AMARILLO",
+    reference: "synthetic-revoke-verde",
+    expected_revision: revocationSnapshot.revision,
+  });
+  const revocationRace = await Promise.allSettled([
+    a.runCommand(revokeRosado, identity),
+    b.runCommand(revokeVerde, identity),
+  ]);
+  assert.equal(revocationRace.filter((result) => result.status === "fulfilled").length, 1);
+  const afterOneRevocation = await a.loadState();
+  assert.equal(afterOneRevocation.microAuthorizations.length, 3);
+  const revokeLoser = revocationRace[0].status === "rejected" ? revokeRosado : revokeVerde;
+  const revokeLoserStore = revocationRace[0].status === "rejected" ? a : b;
+  await revokeLoserStore.runCommand(
+    {
+      ...revokeLoser,
+      payload: { ...revokeLoser.payload, expected_revision: afterOneRevocation.revision },
+    },
+    identity,
+  );
+  concurrentState = await a.loadState();
+  assert.equal(concurrentState.microAuthorizations.length, 4);
+  assert.equal(concurrentState.microAuthorizations.filter((row) => row.decision === "REVOKE").length, 2);
   const before = await a.loadState();
   const next = save(before, { ...p, expected_version: 3 }).state;
   next.microFormulaLines.at(-1).micro_ingredient_id = "invalid-fk";

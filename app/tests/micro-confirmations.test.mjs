@@ -212,6 +212,229 @@ test("NQP28 fallos de autorización, cantidad, último costo, cancelación y ver
   assert.deepEqual(s, before);
 });
 
+test("NQP26-41 revocation blocks new, pending and assigned work without rewriting confirmed history", () => {
+  const { s, options } = confirmationFixture(2);
+  const formula = s.microFormulas[0];
+  let authorized = apply(
+    s,
+    command("MICRO_FORMULA_AUTHORIZE", {
+      formula_id: formula.id,
+      family: formula.family,
+      reference: "synthetic-approved-reference",
+      expected_revision: s.revision,
+    }),
+    options,
+  ).state;
+  // Model a completed explicit cutover; after it, only SQLite events decide.
+  authorized.config.micro_authorization_source = "SQLITE";
+  const newerDraft = apply(
+    authorized,
+    command("MICRO_FORMULA_SAVE", {
+      family: formula.family,
+      expected_version: authorized.microFormulaHeads[0].version,
+      lines: authorized.microFormulaLines
+        .filter((line) => line.formula_id === formula.id)
+        .map((line) => ({
+          micro_ingredient_id: line.micro_ingredient_id,
+          dose_kg: (line.dose_grams / 1000).toFixed(3),
+        })),
+    }),
+    {},
+  );
+  const versioned = apply(
+    newerDraft.state,
+    command("MICRO_FORMULA_ACTIVATE", {
+      family: formula.family,
+      formula_id: newerDraft.result,
+      expected_version: newerDraft.state.microFormulaHeads[0].version,
+    }),
+    {},
+  ).state;
+  assert.throws(
+    () =>
+      apply(
+        versioned,
+        command("MICRO_PREPARATION_CREATE", {
+          family: formula.family,
+          formula_id: formula.id,
+          nuclei: "1",
+          date: "2026-11-10",
+          expected_revision: versioned.revision,
+        }),
+        {},
+      ),
+    /fórmula publicada activa/,
+  );
+  assert.throws(
+    () =>
+      apply(
+        versioned,
+        command("MICRO_PREPARATION_CREATE", {
+          family: formula.family,
+          formula_id: newerDraft.result,
+          nuclei: "1",
+          date: "2026-11-10",
+          expected_revision: versioned.revision,
+        }),
+        {},
+      ),
+    /sin política de autorización vigente/,
+  );
+  const alreadyConfirmed = apply(versioned, confirm(versioned), {}, actor).state;
+  const historyBeforeRevoke = Object.fromEntries(
+    [
+      "microPreparations",
+      "microAssignments",
+      "microAssignmentLines",
+      "microConfirmations",
+      "microIssues",
+      "microLedgers",
+    ].map((table) => [table, structuredClone(alreadyConfirmed[table])]),
+  );
+
+  const revoked = apply(
+    versioned,
+    command("MICRO_FORMULA_REVOKE", {
+      formula_id: formula.id,
+      family: formula.family,
+      reference: "synthetic-revocation-reference",
+      expected_revision: versioned.revision,
+    }),
+    {},
+  ).state;
+  assert.equal(revoked.microPreparations[0].status, "PENDING");
+  assert.equal(revoked.microAssignments.length, versioned.microAssignments.length);
+  assert.throws(() => apply(revoked, confirm(revoked), {}, actor), /política/);
+  assert.throws(
+    () =>
+      apply(
+        revoked,
+        command("MICRO_PREPARATION_CREATE", {
+          family: formula.family,
+          formula_id: formula.id,
+          nuclei: "1",
+          date: "2026-11-10",
+          expected_revision: revoked.revision,
+        }),
+        {},
+      ),
+    /fórmula publicada activa/,
+  );
+
+  const historicalRevocation = apply(
+    alreadyConfirmed,
+    command("MICRO_FORMULA_REVOKE", {
+      formula_id: formula.id,
+      family: formula.family,
+      reference: "synthetic-revocation-after-confirmation",
+      expected_revision: alreadyConfirmed.revision,
+    }),
+    {},
+  ).state;
+  for (const [table, rows] of Object.entries(historyBeforeRevoke))
+    assert.deepEqual(historicalRevocation[table], rows, table);
+
+  const conflicted = structuredClone(versioned);
+  conflicted.config.micro_authorization_source = "CONFLICT";
+  assert.throws(() => apply(conflicted, confirm(conflicted), {}, actor), /política/);
+  const unassigned = apply(
+    versioned,
+    command("MICRO_ASSIGNMENT_REVERSE", {
+      assignment_id: versioned.microAssignments[0].id,
+      reason: "liberar para prueba de conflicto",
+      expected_revision: versioned.revision,
+    }),
+    {},
+  ).state;
+  unassigned.config.micro_authorization_source = "CONFLICT";
+  assert.throws(
+    () =>
+      apply(
+        unassigned,
+        command("MICRO_ASSIGN", {
+          preparation_id: unassigned.microPreparations[0].id,
+          reason: "asignar durante conflicto",
+          expected_revision: unassigned.revision,
+        }),
+        {},
+      ),
+    /política privada/,
+  );
+});
+
+test("NQP26-41 revocation and confirmation race is atomic in SQLite", async (t) => {
+  const root = createPrivateDirectory(join(mkdtempSync(join(tmpdir(), "nqp41-revoke-confirm-")), "private"));
+  const file = join(root, "synthetic.sqlite");
+  initializeDatabase(file);
+  const first = openSqliteDatabase(file);
+  const second = openSqliteDatabase(file);
+  t.after(() => {
+    first.close();
+    second.close();
+  });
+  const { s } = confirmationFixture(2);
+  await createStore(() => first).persistState(null, s);
+  const store = createStore(() => first);
+  const formula = s.microFormulas[0];
+  let authorized = (
+    await store.runCommand(
+      command("MICRO_FORMULA_AUTHORIZE", {
+        formula_id: formula.id,
+        family: formula.family,
+        reference: "synthetic-concurrent-authorization",
+        expected_revision: s.revision,
+      }),
+      identity,
+    )
+  ).state;
+  const beforeCutover = await store.loadState();
+  const cutover = structuredClone(beforeCutover);
+  cutover.config.micro_authorization_source = "SQLITE";
+  cutover.revision++;
+  await store.persistState(beforeCutover, cutover);
+  authorized = cutover;
+  const left = createStore(() => first);
+  const right = createStore(() => second);
+  const revoke = command("MICRO_FORMULA_REVOKE", {
+    formula_id: formula.id,
+    family: formula.family,
+    reference: "synthetic-concurrent-revocation",
+    expected_revision: authorized.revision,
+  });
+  const confirmation = confirm(authorized);
+  const outcomes = await Promise.allSettled([
+    left.runCommand(revoke, identity),
+    right.runCommand(confirmation, identity),
+  ]);
+  assert.equal(outcomes.filter((item) => item.status === "fulfilled").length, 1);
+  let current = await left.loadState();
+  if (current.microConfirmations.length) {
+    const history = Object.fromEntries(
+      ["microConfirmations", "microIssues", "microLedgers", "microAssignments"].map((table) => [
+        table,
+        structuredClone(current[table]),
+      ]),
+    );
+    await left.runCommand(
+      { ...revoke, payload: { ...revoke.payload, expected_revision: current.revision } },
+      identity,
+    );
+    current = await left.loadState();
+    for (const [table, rows] of Object.entries(history)) assert.deepEqual(current[table], rows, table);
+    assert.equal(current.microAuthorizations.at(-1).decision, "REVOKE");
+  } else {
+    assert.equal(current.microAuthorizations.at(-1).decision, "REVOKE");
+    await assert.rejects(
+      left.runCommand(
+        { ...confirmation, payload: { ...confirmation.payload, expected_revision: current.revision } },
+        identity,
+      ),
+      /política/,
+    );
+    assert.equal((await left.loadState()).microConfirmations.length, 0);
+  }
+});
+
 async function databaseFixture(t, old = false) {
   const root = createPrivateDirectory(join(mkdtempSync(join(tmpdir(), "nqp28-")), "private"));
   const file = join(root, "synthetic.sqlite");

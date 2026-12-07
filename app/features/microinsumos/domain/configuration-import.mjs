@@ -192,6 +192,26 @@ export function previewMicroPackage(state, input) {
     const head = state.microFormulaHeads.find((row) => row.family === formula.family);
     const active = state.microFormulas.find((row) => row.id === head?.active_formula_id);
     if (active) conflicts.push({ kind: "ACTIVE_FORMULA_EXISTS", family: formula.family });
+    const incoming = formula.lines
+      .map((line) => `${line.operational_id}:${line.dose_grams}`)
+      .sort()
+      .join("|");
+    const duplicateFromOtherPackage = state.microFormulas.some((existing) => {
+      if (
+        existing.family !== formula.family ||
+        !existing.source_hash ||
+        existing.source_hash === packet.content_hash
+      )
+        return false;
+      const existingLines = state.microFormulaLines
+        .filter((line) => line.formula_id === existing.id)
+        .map((line) => `${line.operational_id_snapshot}:${line.dose_grams}`)
+        .sort()
+        .join("|");
+      return existingLines === incoming;
+    });
+    if (duplicateFromOtherPackage)
+      conflicts.push({ kind: "DUPLICATE_COMPOSITION_OTHER_PACKAGE", family: formula.family });
   }
   const classifications = packet.catalog.map((row) => {
     const existing = state.microIngredients.find((item) => item.operational_id === row.operational_id);
@@ -345,7 +365,10 @@ export function compositionHash(state, formula) {
   return canonicalCompositionHash(formula, lines);
 }
 
-export function decideMicroAuthorization({ s, p, actor, add }, decision) {
+export function decideMicroAuthorization(
+  { s, p, actor, add, microLegacyPreparationPolicies = [] },
+  decision,
+) {
   exactFields(p, ["formula_id", "family", "reference", "expected_revision"], "autorización");
   requireValue(
     p.expected_revision === s.revision && Number.isSafeInteger(p.expected_revision),
@@ -356,12 +379,12 @@ export function decideMicroAuthorization({ s, p, actor, add }, decision) {
   const formula = s.microFormulas.find((row) => row.id === p.formula_id && row.family === family);
   requireValue(formula?.published_at, "Solo una fórmula publicada puede autorizarse.");
   const head = s.microFormulaHeads.find((row) => row.family === family);
-  requireValue(head?.active_formula_id === formula.id, "Solo la versión activa puede autorizarse.");
   const composition_hash = compositionHash(s, formula);
   const source = s.config?.micro_authorization_source ?? "LEGACY";
   requireValue(source !== "CONFLICT", "La configuración JSON y SQLite discrepan; resuelva el conflicto.");
   const current = s.microAuthorizations.filter((row) => row.formula_id === formula.id).at(-1);
   if (decision === "AUTHORIZE") {
+    requireValue(head?.active_formula_id === formula.id, "Solo la versión activa puede autorizarse.");
     const lines = s.microFormulaLines.filter((row) => row.formula_id === formula.id);
     requireValue(
       lines.length > 0 &&
@@ -374,13 +397,38 @@ export function decideMicroAuthorization({ s, p, actor, add }, decision) {
       current?.decision !== "AUTHORIZE" || current.composition_hash !== composition_hash,
       "La fórmula ya cuenta con autorización vigente.",
     );
+    // Historic approvals for superseded versions must not silently switch the
+    // source of authority. Cut over only when each active family formula has
+    // a current SQLite authorization.
+    const latest = latestAuthorizations(s);
     const familyCoverage = new Set(
-      [...latestAuthorizations(s).keys(), formula.id]
-        .map((id) => s.microFormulas.find((row) => row.id === id)?.family)
-        .filter(Boolean),
+      FAMILIES.map((coveredFamily) => {
+        const head = s.microFormulaHeads.find((row) => row.family === coveredFamily);
+        const activeFormula =
+          coveredFamily === family
+            ? formula
+            : s.microFormulas.find((item) => item.id === head?.active_formula_id);
+        const event =
+          activeFormula?.id === formula.id
+            ? { decision: "AUTHORIZE", composition_hash }
+            : activeFormula && latest.get(activeFormula.id);
+        return activeFormula?.published_at &&
+          event?.decision === "AUTHORIZE" &&
+          event.composition_hash === compositionHash(s, activeFormula)
+          ? coveredFamily
+          : null;
+      }).filter(Boolean),
     );
-    if (FAMILIES.every((family) => familyCoverage.has(family)))
+    if (FAMILIES.every((family) => familyCoverage.has(family))) {
+      adoptLegacyAuthorizations({
+        s,
+        actor,
+        add,
+        policies: microLegacyPreparationPolicies,
+        currentFormulaId: formula.id,
+      });
       s.config.micro_authorization_source = "SQLITE";
+    }
   } else
     requireValue(
       current?.decision === "AUTHORIZE" && current.composition_hash === composition_hash,
@@ -404,6 +452,54 @@ export function decideMicroAuthorization({ s, p, actor, add }, decision) {
   return row.id;
 }
 
+function adoptLegacyAuthorizations({ s, actor, add, policies, currentFormulaId }) {
+  const latest = latestAuthorizations(s);
+  for (const policy of policies) {
+    const formula = s.microFormulas.find(
+      (row) => row.id === policy.formula_id && row.family === policy.family && row.published_at,
+    );
+    if (!formula || formula.id === currentFormulaId) continue;
+    const lines = s.microFormulaLines.filter((line) => line.formula_id === formula.id);
+    const matches =
+      lines.length === policy.lines.length &&
+      lines.every((line) =>
+        policy.lines.some(
+          (entry) =>
+            entry.micro_ingredient_id === line.micro_ingredient_id && entry.dose_grams === line.dose_grams,
+        ),
+      );
+    const composition_hash = compositionHash(s, formula);
+    const previous = latest.get(formula.id);
+    if (previous) {
+      const conflict =
+        previous.decision === "AUTHORIZE"
+          ? !matches || previous.composition_hash !== composition_hash
+          : matches;
+      requireValue(
+        !conflict,
+        "AUTHORIZATION_MISMATCH: resuelva la política histórica antes del corte SQLite.",
+      );
+      continue;
+    }
+    if (!matches) continue;
+    const reference_hash = hash(policy.reference);
+    const event = add("microAuthorizations", {
+      formula_id: formula.id,
+      family: formula.family,
+      composition_hash,
+      decision: "AUTHORIZE",
+      reference_hash,
+    });
+    add("audit", {
+      action: "MICRO_FORMULA_AUTHORIZATION_ADOPT",
+      entity_id: event.id,
+      payload: { formula_id: formula.id, family: formula.family, composition_hash, reference_hash },
+      actor_name: actor.name,
+      actor_role: actor.role,
+    });
+  }
+}
+
 export function latestAuthorizations(state) {
   const latest = new Map();
   for (const event of state.microAuthorizations) latest.set(event.formula_id, event);
@@ -420,9 +516,6 @@ export function authorizedDatabasePolicies(state, legacy = [], { includeLegacy =
     const allowed =
       event?.decision === "AUTHORIZE" &&
       formula.published_at &&
-      state.microFormulaHeads.some(
-        (head) => head.family === formula.family && head.active_formula_id === formula.id,
-      ) &&
       event?.composition_hash === compositionHash(state, formula) &&
       lines.length > 0 &&
       lines.every((line) =>
@@ -450,19 +543,23 @@ export function authorizedDatabasePolicies(state, legacy = [], { includeLegacy =
   return result;
 }
 
-export function familyDiagnostics(state, legacy = []) {
-  const policies = authorizedDatabasePolicies(state, legacy);
+export function familyDiagnostics(state, legacy = [], supplemental = []) {
+  const policies = [...authorizedDatabasePolicies(state, legacy), ...supplemental];
   return FAMILIES.map((family) => {
     const ingredients = OPERATIONAL_IDS.map((id) =>
       state.microIngredients.find((item) => item.operational_id === id),
     );
     const head = state.microFormulaHeads.find((item) => item.family === family);
     const formula = state.microFormulas.find((item) => item.id === head?.active_formula_id);
+    const draft = state.microFormulas
+      .filter((item) => item.family === family && !item.published_at)
+      .sort((a, b) => b.version - a.version)[0];
     const lines = formula ? state.microFormulaLines.filter((item) => item.formula_id === formula.id) : [];
     const reasons = [];
     if (state.config?.micro_authorization_source === "CONFLICT") reasons.push("AUTHORIZATION_MISMATCH");
     if (ingredients.some((item) => !item)) reasons.push("CATALOG_INCOMPLETE");
-    if (!formula) reasons.push("NO_ACTIVE_FORMULA");
+    if (!formula && draft) reasons.push("DRAFT_PENDING");
+    else if (!formula) reasons.push("NO_ACTIVE_FORMULA");
     else if (!formula.published_at) reasons.push("DRAFT_PENDING");
     else if (
       lines.some(
@@ -517,6 +614,7 @@ export function familyDiagnostics(state, legacy = []) {
         reasons.splice(0, reasons.length, "AUTHORIZATION_MISMATCH");
       }
     }
+    if (formula?.published_at && draft && draft.version > formula.version) reasons.push("DRAFT_PENDING");
     return { family, status: reasons[0], reasons };
   });
 }

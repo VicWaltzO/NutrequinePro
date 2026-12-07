@@ -91,9 +91,6 @@ export function hasDatabaseAuthorization(s, formula, policies = []) {
   }
   return (
     formula.published_at &&
-    s.microFormulaHeads.some(
-      (row) => row.family === formula.family && row.active_formula_id === formula.id,
-    ) &&
     lines.length > 0 &&
     lines.every((line) =>
       s.microIngredients.some((item) => item.id === line.micro_ingredient_id && item.is_active),

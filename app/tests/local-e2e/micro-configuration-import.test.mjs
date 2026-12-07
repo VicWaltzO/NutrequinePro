@@ -54,7 +54,8 @@ test(
     await expect(page.getByRole("heading", { name: "Previsualización" })).toBeVisible();
     await expect(page.getByText("17 nuevos · 0 idénticos · 0 conflictos")).toBeVisible();
     await page.getByRole("button", { name: "Importar como borrador" }).click();
-    await expect(page.getByRole("heading", { name: "Configuración inicial de microinsumos" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Configuración inicial de microinsumos" })).toBeVisible();
+    await expect(page.getByText(/Publicar el borrador de esta familia/).first()).toBeVisible();
     const stateResponse = await context.request.get(f.baseURL + "/api/state");
     const state = (await stateResponse.json()).state;
     assert.equal(state.microOpenings.length, 0);

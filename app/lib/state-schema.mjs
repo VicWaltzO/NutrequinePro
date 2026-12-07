@@ -1,5 +1,4 @@
 export const TABLES = [
-  "microAuthorizations",
   "microImportReceipts",
   "users",
   "customers",
@@ -12,6 +11,7 @@ export const TABLES = [
   "microFormulas",
   "microFormulaLines",
   "microFormulaHeads",
+  "microAuthorizations",
   "microSubstitutions",
   "microPreparations",
   "microPreparationGroups",

@@ -22,7 +22,10 @@ import { cookieValue, installHttpSecurity, sessionCookie, verifyCsrf } from "./h
 import { serveFrontend } from "./frontend.mts";
 import { documentModel, renderReport } from "./reports.mts";
 import { canExportDocuments } from "../features/documentos/domain/common.ts";
-import { familyDiagnostics } from "../features/microinsumos/domain/configuration-import.mjs";
+import {
+  authorizedDatabasePolicies,
+  familyDiagnostics,
+} from "../features/microinsumos/domain/configuration-import.mjs";
 
 function objectBody(request: FastifyRequest): Record<string, unknown> {
   if (!request.body || typeof request.body !== "object" || Array.isArray(request.body))
@@ -187,18 +190,28 @@ export async function createLocalServer(
     server.get("/api/micro-preparations", (request) =>
       serialized(async () => {
         const { state, session } = await authorized(request);
+        const rawPolicies = config.micro_preparation_policies ?? [];
+        const substitutionPolicies = effectivePreparationPolicies(
+          state,
+          [],
+          config.micro_substitution_policies ?? [],
+        );
+        const operationalPolicies =
+          state.config?.micro_authorization_source === "CONFLICT"
+            ? []
+            : [...authorizedDatabasePolicies(state, rawPolicies), ...substitutionPolicies];
         return {
           ...preparationOverview(
             state,
-            effectivePreparationPolicies(
-              state,
-              config.micro_preparation_policies ?? [],
-              config.micro_substitution_policies ?? [],
-            ),
+            operationalPolicies,
             new Date(dependencies.clock?.() ?? Date.now()).toISOString(),
           ),
           can_create: session.actor.role !== "VIEWER",
-          diagnostics: familyDiagnostics(state, config.micro_preparation_policies ?? []),
+          diagnostics: familyDiagnostics(
+            state,
+            config.micro_preparation_policies ?? [],
+            substitutionPolicies,
+          ),
           substitutions: config.micro_substitution_policies ?? [],
         };
       }),

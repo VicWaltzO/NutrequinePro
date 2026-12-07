@@ -368,6 +368,7 @@ export interface CompanyConfig {
   default_payment_condition?: "CASH" | "CREDIT";
   default_payment_method?: "" | "CASH" | "TRANSFER" | "CHECK";
   default_expense_category?: string;
+  micro_authorization_source?: "LEGACY" | "SQLITE" | "CONFLICT";
 }
 export interface MicroSubstitutionPolicy {
   id: string;

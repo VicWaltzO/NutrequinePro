@@ -22,6 +22,8 @@ import { openSqliteDatabase } from "../lib/adapters/node-sqlite.mjs";
 import { createStore } from "../lib/application-store.mjs";
 import { CommandConflictError } from "../lib/command-replay.mjs";
 import { validateSubstitutionPolicies } from "../features/microinsumos/domain/substitutions.mjs";
+import { effectivePreparationPolicies } from "../features/microinsumos/domain/substitutions.mjs";
+import { familyDiagnostics } from "../features/microinsumos/domain/configuration-import.mjs";
 test("NQP25 sustituto conserva 0.01g exacto y costo null distinto de cero", () => {
   for (const unknown of [false, true]) {
     const f = substitutionFixture();
@@ -110,6 +112,21 @@ test("NQP25 dos familias nuevas, aprobación exacta, OPERATOR y cero consumos im
   ))
     assert.deepEqual(n[table], old[table], table);
   assert.throws(() => apply25(n, substitute(n), options), /ya fue/);
+});
+test("NQP26-41 conserva políticas privadas de sustitución tras el corte a SQLite", () => {
+  const f = substitutionFixture();
+  let state = apply25(f.s, substitute(f.s), f.options).state;
+  state.config.micro_authorization_source = "SQLITE";
+  state = apply25(state, plan(state), f.options).state;
+  assert.equal(state.microPreparations.length, 1);
+  assert.equal(
+    state.microPreparations[0].formula_id,
+    state.microFormulaHeads.find((row) => row.family === "ROSADO").active_formula_id,
+  );
+  const supplemental = effectivePreparationPolicies(state, [], f.options.microSubstitutionPolicies);
+  const diagnostics = familyDiagnostics(state, f.options.microPreparationPolicies, supplemental);
+  assert.ok(diagnostics.every((row) => row.reasons.includes("READY")));
+  assert.ok(diagnostics.every((row) => !row.reasons.includes("AUTHORIZATION_MISSING")));
 });
 test("NQP25 sin aprobación, dosis inválidas, identidades, inactivos, VIEWER y revisión obsoleta", () => {
   const { s, options, policy } = substitutionFixture();

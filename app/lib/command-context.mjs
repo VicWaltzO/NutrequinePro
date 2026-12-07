@@ -66,13 +66,13 @@ export function createCommandContext(state, type, payload, actor, clock, options
     request_id: options.request_id,
     partialReservations: options.partialReservations === true,
     microSubstitutionPolicies: options.microSubstitutionPolicies ?? [],
-    microPreparationPolicies: authorizedDatabasePolicies(
-      state,
-      effectivePreparationPolicies(
-        state,
-        options.microPreparationPolicies ?? [],
-        options.microSubstitutionPolicies ?? [],
-      ),
-    ),
+    microLegacyPreparationPolicies: options.microPreparationPolicies ?? [],
+    microPreparationPolicies:
+      state.config?.micro_authorization_source === "CONFLICT"
+        ? []
+        : [
+            ...authorizedDatabasePolicies(state, options.microPreparationPolicies ?? []),
+            ...effectivePreparationPolicies(state, [], options.microSubstitutionPolicies ?? []),
+          ],
   };
 }

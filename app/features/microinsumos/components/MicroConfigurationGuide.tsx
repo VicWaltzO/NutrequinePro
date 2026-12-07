@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { adminFetch } from "@/client/session-api";
 import type { AppState } from "@/lib/domain-types";
 
@@ -11,6 +11,11 @@ interface Preview {
   conflicts: { kind: string }[];
   can_import: boolean;
   replayed: boolean;
+}
+interface FamilyDiagnostic {
+  family: string;
+  status: string;
+  reasons: string[];
 }
 export default function MicroConfigurationGuide({
   state,
@@ -25,6 +30,21 @@ export default function MicroConfigurationGuide({
   const [packet, setPacket] = useState<object | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [diagnostics, setDiagnostics] = useState<FamilyDiagnostic[] | null>(null);
+  useEffect(() => {
+    let current = true;
+    void adminFetch("/api/micro-preparations")
+      .then((response) => response.json())
+      .then((value: { diagnostics?: FamilyDiagnostic[] }) => {
+        if (current) setDiagnostics(value.diagnostics ?? []);
+      })
+      .catch(() => {
+        if (current) setDiagnostics(null);
+      });
+    return () => {
+      current = false;
+    };
+  }, [state.revision]);
   if (!admin) return null;
   const choose = async (file?: File) => {
     setPreview(null);
@@ -77,8 +97,24 @@ export default function MicroConfigurationGuide({
       setBusy(false);
     }
   };
-  const incomplete =
-    state.microIngredients.length < 17 || !state.microFormulaHeads.some((head) => head.active_formula_id);
+  const labels: Record<string, string> = {
+    CATALOG_INCOMPLETE: "Completar el catálogo de 17 identidades operativas",
+    NO_ACTIVE_FORMULA: "Crear y publicar la fórmula de esta familia",
+    DRAFT_PENDING: "Publicar el borrador de esta familia",
+    AUTHORIZATION_MISSING: "Registrar la autorización vigente de esta familia",
+    AUTHORIZATION_MISMATCH: "Resolver el conflicto entre las fuentes de autorización",
+    INGREDIENT_INACTIVE: "Revisar los ingredientes inactivos de esta familia",
+    REFERENCE_INCONSISTENT: "Revisar la consistencia de la fórmula publicada",
+  };
+  const pending = diagnostics?.flatMap((item) =>
+    item.reasons
+      .filter((reason) => reason !== "READY")
+      .map((reason) => ({
+        family: item.family,
+        reason,
+        label: labels[reason] ?? "Revisar la configuración",
+      })),
+  );
   return (
     <section className="panel micro-configuration-guide" aria-labelledby="micro-configuration-title">
       <h2 id="micro-configuration-title">Configuración inicial de microinsumos</h2>
@@ -98,9 +134,39 @@ export default function MicroConfigurationGuide({
           saldos.
         </li>
       </ol>
-      {incomplete && (
-        <p role="status">La preparación inicial está pendiente. No se han creado existencias.</p>
-      )}
+      <p>
+        Al autorizar explícitamente ambas familias se completa el corte a SQLite. Las políticas JSON vigentes
+        y exactas para fórmulas históricas se registran como eventos auditados; una revocación previa no se
+        reactiva. Este paso no cambia existencias.
+      </p>
+      <div aria-live="polite">
+        {pending?.length ? (
+          <>
+            <p role="status">Pasos pendientes de configuración. Este proceso no crea existencias físicas.</p>
+            <ul>
+              {pending.map((item, index) => (
+                <li key={`${item.family}-${item.reason}-${index}`}>
+                  {item.family}: {item.label}{" "}
+                  <a
+                    href={
+                      item.reason === "CATALOG_INCOMPLETE" ? "#inventory/micros" : "#productions/formulas"
+                    }
+                  >
+                    {item.reason === "CATALOG_INCOMPLETE" ? "Abrir catálogo" : "Abrir fórmulas"}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : diagnostics ? (
+          <p role="status">
+            Catálogo, fórmulas y autorizaciones aparecen listos. La configuración sigue disponible para una
+            actualización.
+          </p>
+        ) : (
+          <p role="status">Consultando los pasos pendientes de configuración…</p>
+        )}
+      </div>
       <label>
         Paquete JSON privado{" "}
         <input
