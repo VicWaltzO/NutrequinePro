@@ -21,8 +21,8 @@ Autenticación local por roles; clientes y sedes; ventas contado/crédito y cobr
 
 ## Limitaciones conocidas
 
-- No se recuperaron los paquetes empresariales de digitalización de microinsumos v0.1/v0.2 ni `NQP26-20_EVIDENCIAS.zip` del archivo ORG-01/`NQP26-ORG-01_RESPALDO_TEMPORAL`, `08_RESPALDOS` o las referencias de worktrees listadas. No se reconstruyeron dosis ni se accedió a bases empresariales.
-- Queda pendiente cotejar la composición, nombres, alias e IDs reales con la fuente autorizada. Las fórmulas de la demo, si se incorporan, se identificarán como ficticias y no son aptas para operaciones reales.
+- No se recuperaron los paquetes originales v0.1/v0.2 ni `NQP26-20_EVIDENCIAS.zip`. El usuario proporcionó una tabla maestra actualizada; sus 17 microinsumos y dos fórmulas se cargaron en la base local como referencias de borrador. No se reconstruyeron dosis ni se accedió a bases empresariales.
+- Las fórmulas siguen sin publicar ni autorizar. Lipidol Prime a 0.15 kg permanece provisional en ambas; Proapak BRO y ATX requieren revisión técnica. La carga no crea compras, saldos, consumos ni movimientos.
 - Requiere Node.js 24.18+, npm y Windows/Linux/macOS compatible con Node SQLite. En Windows se ha documentado el procedimiento de PowerShell y navegador Chrome. Primera instalación de dependencias necesita conexión; la operación posterior es local.
 - El E2E focal no sustituye la matriz completa E2E de interfaz ni el cotejo de configuración empresarial.
 
@@ -30,10 +30,10 @@ Autenticación local por roles; clientes y sedes; ventas contado/crédito y cobr
 
 El paquete ejecutable incluye `app/` compilada y manifiesto de hashes; no incluye bases, usuarios, credenciales, `.env`, configuración privada, dependencias de desarrollo ni datos demo. El responsable externo debe verificar `TRANSFER-SHA256.txt`, copiar el módulo a una carpeta nueva, preparar por separado una base y credenciales autorizadas siguiendo `INSTALACION_LOCAL.md`, y comprobar que servicio y datos queden en ubicaciones privadas distintas. El servicio escucha solo en `127.0.0.1`; no exponerlo a LAN ni desplegarlo como servicio online sin el trabajo y autorización del responsable externo.
 
-La instalación de demostración vive en `%LOCALAPPDATA%\NutrequinePro-RC1-Demo-9691c7b`; sus datos y credenciales privados están separados en el directorio hermano `%LOCALAPPDATA%\NutrequinePro-RC1-Demo-9691c7b-data`. Sus registros y fórmulas son sintéticos, se identifican en el README de la demo y no deben copiarse a una instalación empresarial.
+La WebApp local vive en `%LOCALAPPDATA%\NutrequinePro-RC1-Demo-9691c7b`. La base activa está en el directorio privado hermano `%LOCALAPPDATA%\NutrequinePro-RC1-Demo-9691c7b-master-data`; su configuración de arranque y credencial local se mantienen en `%LOCALAPPDATA%\NutrequinePro-RC1-Demo-9691c7b-data`. La base sintética previa se conservó aparte y no es la que carga la WebApp.
 
-La copia local preparada tiene 5 clientes, 4 ventas, 3 pagos, movimientos de inventario, 1 lote de producción, 2 gastos, 17 microinsumos, 2 fórmulas activas de muestra, 1 compra sintética de microinsumos y 1 preparación pendiente. El balance se deriva de esos movimientos de prueba. Sus credenciales se guardan solo en `ACCESO-LOCAL.txt` dentro del directorio privado hermano.
+La base activa contiene 20 clientes, 6 sedes y 19 relaciones, más 17 microinsumos y dos fórmulas de borrador. Samanta Rodrigues y Francisco Polanco siguen sin sede asignada; CASCOPLUS no se creó como sede. No hay inventario, compras, ventas, pagos, gastos, movimientos ni encargos de producción. Estos datos empresariales locales no están incluidos en el paquete de transferencia.
 
 ## Transferencia autorizada
 
-Entregar el ZIP RC1 y este documento al responsable externo de implementación online. Antes de una operación real, ese responsable debe recibir la configuración empresarial validada por el responsable de negocio, preparar credenciales por canal privado, instalar en ruta nueva, respaldar y verificar la base autorizada, y documentar aceptación técnica. Este candidato no está desplegado, no contiene configuración empresarial y no autoriza publicación o carga de datos reales.
+Entregar el ZIP RC1 al responsable externo de implementación online. El paquete no incluye las bases locales ni datos de clientes o fórmulas. Antes de publicación online o uso operativo, el responsable debe validar los datos maestros con negocio y el responsable técnico, aprobar expresamente las fórmulas, preparar credenciales por canal privado, instalar en ruta nueva y documentar aceptación técnica. Este candidato no está desplegado.
