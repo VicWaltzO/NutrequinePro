@@ -7,6 +7,7 @@ import type { AppState } from "@/lib/domain-types";
 interface Snapshot {
   revision: number;
   alerts: MicroAlertOverview;
+  diagnostics?: { family: string; status: string; reasons: string[] }[];
 }
 
 // Only retain the existing public preventive projection, never recipes or order evaluations.
@@ -35,6 +36,7 @@ export default function GlobalMicroAlerts({ state, context }: { state: AppState;
         setSnapshot({
           revision: next.revision,
           alerts: { preventive: next.alerts.preventive, by_order: [] },
+          diagnostics: next.diagnostics,
         });
       } catch {
         if (active && request === sequence) setError(true);
@@ -64,22 +66,38 @@ export default function GlobalMicroAlerts({ state, context }: { state: AppState;
 
   const current = snapshot?.revision === revision;
   const preventive = current ? snapshot.alerts.preventive : null;
-  return <MicroAlertBanner preventive={preventive} loading={loading || (!current && !error)} error={error} />;
+  return (
+    <MicroAlertBanner
+      preventive={preventive}
+      loading={loading || (!current && !error)}
+      error={error}
+      diagnostics={current ? snapshot.diagnostics : []}
+    />
+  );
 }
 
 export function MicroAlertBanner({
   preventive,
   loading,
   error,
+  diagnostics = [],
 }: {
   preventive: MicroAlertOverview["preventive"] | null;
   loading: boolean;
   error: boolean;
+  diagnostics?: { family: string; status: string; reasons: string[] }[];
 }) {
   const warnings = preventive?.items.filter((item) => item.status !== "COVERED") ?? [];
   const low = warnings.filter((item) => item.status === "LOW").length;
   const unknown = warnings.length - low;
-  const incomplete = !!preventive?.unavailable_families.length;
+  const unavailable = new Set(preventive?.unavailable_families ?? []);
+  const setupIssues = [
+    ...diagnostics.filter((row) => unavailable.has(row.family)),
+    ...[...unavailable]
+      .filter((family) => !diagnostics.some((row) => row.family === family))
+      .map((family) => ({ family, status: "UNKNOWN", reasons: ["REVIEW_REQUIRED"] })),
+  ];
+  const incomplete = setupIssues.length > 0 || unavailable.size > 0;
   if (!loading && !error && !warnings.length && !incomplete) return null;
   return (
     <section className="pending-stock global-micro-alerts" aria-label="Alertas globales de microinsumos">
@@ -93,7 +111,7 @@ export function MicroAlertBanner({
                 ? "Avisos de microinsumos no disponibles. Vuelva a actualizar los datos."
                 : low
                   ? `${low} ${low === 1 ? "microinsumo requiere" : "microinsumos requieren"} reposición`
-                  : "Microinsumos: evaluación incompleta"}
+                  : "Microinsumos: revisión necesaria"}
           </strong>
           {!loading && !error && unknown > 0 && <span> · {unknown} con saldo no disponible</span>}
           {!loading && !error && incomplete && <span> · Mínimos incompletos</span>}
@@ -109,13 +127,37 @@ export function MicroAlertBanner({
         {!loading && !error && preventive && (
           <>
             {incomplete && (
-              <p className="pending-stock-help">
-                Evaluación incompleta. Fórmula activa completa o autorización no disponible:{" "}
-                {preventive.unavailable_families
-                  .map((family) => (family === "ROSADO" ? "Rosado" : "Verde/Amarillo"))
-                  .join(", ")}
-                . Los mínimos disponibles pueden ser parciales.
-              </p>
+              <>
+                <p className="pending-stock-help">
+                  La familia requiere revisar catálogo, fórmula o autorización. Los mínimos preventivos
+                  disponibles pueden ser parciales.
+                </p>
+                <ul className="pending-stock-products" aria-label="Configuración pendiente por familia">
+                  {setupIssues.map((item) => (
+                    <li key={item.family}>
+                      <strong>{item.family === "ROSADO" ? "Rosado" : "Verde/Amarillo"}</strong>
+                      <p>
+                        {item.reasons
+                          .map(
+                            (reason) =>
+                              ({
+                                CATALOG_INCOMPLETE: "Catálogo incompleto",
+                                NO_ACTIVE_FORMULA: "Sin fórmula activa",
+                                DRAFT_PENDING: "Fórmula en borrador",
+                                AUTHORIZATION_MISSING: "Falta autorización",
+                                INGREDIENT_INACTIVE: "Ingrediente inactivo",
+                                REFERENCE_INCONSISTENT: "Revisión técnica necesaria",
+                                REVIEW_REQUIRED: "Revisar preparación de la familia",
+                                READY: "Lista",
+                              })[reason] ?? "Revisión necesaria",
+                          )
+                          .join(" · ")}
+                      </p>
+                      <a href="#productions/formulas">Revisar fórmulas</a>
+                    </li>
+                  ))}
+                </ul>
+              </>
             )}
             <ul className="pending-stock-products" aria-label="Microinsumos con incidencias">
               {warnings.map((item) => (

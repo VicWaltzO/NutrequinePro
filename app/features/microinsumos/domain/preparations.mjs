@@ -4,6 +4,7 @@ import { activeAssignment, assignedHundredths } from "./assignment-balances.mjs"
 import { date, pick, requireValue, text } from "../../../shared/domain/core.mjs";
 import { nucleusHundredths } from "../../../shared/domain/production-quantities.mjs";
 import { MICRO_FAMILIES, microFormulaRequirement } from "./formulas.mjs";
+import { canonicalCompositionHash } from "../../../shared/domain/micro-composition-hash.mjs";
 
 function fields(value, keys) {
   requireValue(
@@ -69,7 +70,49 @@ export function preparationAuthorization(s, formula, policies = []) {
     ? policy
     : null;
 }
-export function microPreparationCreate({ s, p, add, request_id, microPreparationPolicies }) {
+export function hasDatabaseAuthorization(s, formula, policies = []) {
+  const source = s.config?.micro_authorization_source ?? "LEGACY";
+  if (source === "CONFLICT") return false;
+  const events = (s.microAuthorizations ?? []).filter((row) => row.formula_id === formula.id);
+  const latest = events.at(-1);
+  if (!latest || latest.decision !== "AUTHORIZE" || latest.family !== formula.family) return false;
+  const lines = s.microFormulaLines.filter((line) => line.formula_id === formula.id);
+  const currentHash = canonicalCompositionHash(formula, lines);
+  const legacy = policies.find((row) => row.formula_id === formula.id && row.family === formula.family);
+  if (source === "LEGACY" && legacy) {
+    const matches =
+      lines.length === legacy.lines.length &&
+      lines.every((line) =>
+        legacy.lines.some(
+          (entry) =>
+            entry.micro_ingredient_id === line.micro_ingredient_id && entry.dose_grams === line.dose_grams,
+        ),
+      );
+    const legacyHash = canonicalCompositionHash(formula, legacy.lines);
+    if (!matches || legacyHash !== latest.composition_hash) return false;
+  }
+  return (
+    formula.published_at &&
+    lines.length > 0 &&
+    lines.every((line) =>
+      s.microIngredients.some((item) => item.id === line.micro_ingredient_id && item.is_active),
+    ) &&
+    latest.composition_hash === currentHash
+  );
+}
+export function microPreparationCreate({
+  s,
+  p,
+  add,
+  request_id,
+  microPreparationPolicies,
+  microLegacyPreparationPolicies = [],
+}) {
+  const source = s.config?.micro_authorization_source ?? "LEGACY";
+  requireValue(
+    s.config?.micro_authorization_source !== "CONFLICT",
+    "AUTHORIZATION_MISMATCH: resuelva el conflicto entre políticas JSON y SQLite.",
+  );
   fields(p, ["family", "formula_id", "nuclei", "date", "expected_revision"]);
   requireValue(
     Number.isSafeInteger(p.expected_revision) && p.expected_revision === s.revision,
@@ -86,12 +129,34 @@ export function microPreparationCreate({ s, p, add, request_id, microPreparation
     typeof request_id === "string" && request_id.length > 0 && request_id.length <= 100,
     "Falta identificador de operación.",
   );
-  const approval = preparationAuthorization(
-    s,
-    formula,
-    validatePreparationPolicies(microPreparationPolicies),
+  const dbEvents = (s.microAuthorizations ?? []).filter((row) => row.formula_id === formula.id);
+  const latestDb = dbEvents.at(-1);
+  const legacyPoliciesToCompare = source === "LEGACY" ? microLegacyPreparationPolicies : [];
+  const legacy = legacyPoliciesToCompare.find(
+    (row) => row.formula_id === formula.id && row.family === formula.family,
   );
-  requireValue(approval, "Fórmula incompleta o sin política privada de autorización para preparar.");
+  if (legacy && latestDb) {
+    const lines = s.microFormulaLines.filter((line) => line.formula_id === formula.id);
+    const matches =
+      lines.length === legacy.lines.length &&
+      lines.every((line) =>
+        legacy.lines.some(
+          (entry) =>
+            entry.micro_ingredient_id === line.micro_ingredient_id && entry.dose_grams === line.dose_grams,
+        ),
+      );
+    const legacyHash = canonicalCompositionHash(formula, legacy.lines);
+    if (latestDb.decision === "AUTHORIZE" ? !matches || legacyHash !== latestDb.composition_hash : matches)
+      requireValue(
+        false,
+        "AUTHORIZATION_MISMATCH: resuelva la discrepancia entre configuración heredada y SQLite.",
+      );
+  }
+  const legacyPolicies = dbEvents.length ? [] : microPreparationPolicies;
+  const approval = preparationAuthorization(s, formula, validatePreparationPolicies(legacyPolicies));
+  const dbApproval =
+    dbEvents.length > 0 && hasDatabaseAuthorization(s, formula, microLegacyPreparationPolicies);
+  requireValue(approval || dbApproval, "Fórmula incompleta o sin política de autorización vigente.");
   const lines = s.microFormulaLines.filter((line) => line.formula_id === formula.id);
   requireValue(
     lines.every((line) => pick(s, "microIngredients", line.micro_ingredient_id).is_active),
@@ -107,7 +172,7 @@ export function microPreparationCreate({ s, p, add, request_id, microPreparation
     nuclei_hundredths,
     date: date(literal(p.date, "Fecha")),
     status: "PENDING",
-    authorization_reference: approval.reference,
+    authorization_reference: approval?.reference_hash ?? approval?.reference ?? `DB:${dbEvents.at(-1).id}`,
     request_id,
   }).id;
 }
@@ -157,7 +222,9 @@ export function evaluatePreparation(s, order, evaluated_at) {
 }
 export function preparationOverview(s, policies, evaluated_at) {
   const orders = s.microPreparations.map((order) => evaluatePreparation(s, order, evaluated_at));
-  const authorized = s.microFormulas.filter((f) => preparationAuthorization(s, f, policies));
+  const authorized = s.microFormulas.filter(
+    (f) => preparationAuthorization(s, f, policies) || hasDatabaseAuthorization(s, f, policies),
+  );
   return {
     alerts: microAlerts(s, authorized, orders),
     evaluated_at,
@@ -166,6 +233,7 @@ export function preparationOverview(s, policies, evaluated_at) {
       formula_id: f.id,
       family: f.family,
     })),
+    diagnostics: [],
     orders,
   };
 }

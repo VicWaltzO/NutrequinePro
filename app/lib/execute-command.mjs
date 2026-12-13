@@ -4,6 +4,7 @@ import {
   commercialCostCommand,
   captureCommercialCosts,
 } from "../features/inventario/domain/commercial-cost.mjs";
+import { assertPhysicalUnitWeight } from "../features/inventario/domain/stock.mjs";
 import { millCostInputs } from "../features/produccion/domain/mill-cost.mjs";
 import { millClose } from "../features/produccion/domain/mill-close.mjs";
 import { millReconcile } from "../features/produccion/domain/mill-charge.mjs";
@@ -59,6 +60,7 @@ import {
 import { saleDeliveryDateUpdate } from "../features/ventas/domain/update-delivery-date.mjs";
 import { saleCoverageAdopt } from "../features/ventas/domain/adopt-coverage.mjs";
 import { operationalSave } from "../features/microinsumos/domain/operational-purchases.mjs";
+import { decideMicroAuthorization } from "../features/microinsumos/domain/configuration-import.mjs";
 const handlers = {
   MICRO_RECEIPT_RECTIFY: microReceiptRectify,
   MICRO_PREPARATION_RECTIFY: microPreparationRectify,
@@ -80,6 +82,8 @@ const handlers = {
   MICRO_PREPARATION_CREATE: microPreparationCreate,
   MICRO_FORMULA_SAVE: microFormulaSave,
   MICRO_FORMULA_ACTIVATE: microFormulaActivate,
+  MICRO_FORMULA_AUTHORIZE: (context) => decideMicroAuthorization(context, "AUTHORIZE"),
+  MICRO_FORMULA_REVOKE: (context) => decideMicroAuthorization(context, "REVOKE"),
   MICRO_RECEIPT_SAVE: operationalSave,
   MICRO_PURCHASE_SAVE: historicalSave,
   MICRO_PURCHASE_CANCEL: historicalCancel,
@@ -146,6 +150,7 @@ export function executeCommand(original, command, actor, clock = new Date().toIS
     if (changedInventory) allocatePendingCoverage(context);
     assertCoverageIntegrity(state);
   }
+  assertPhysicalUnitWeight(original, state);
   captureCommercialCosts(original, context);
   for (const table of TABLES)
     for (const row of state[table])

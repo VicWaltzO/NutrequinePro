@@ -368,6 +368,7 @@ export interface CompanyConfig {
   default_payment_condition?: "CASH" | "CREDIT";
   default_payment_method?: "" | "CASH" | "TRANSFER" | "CHECK";
   default_expense_category?: string;
+  micro_authorization_source?: "LEGACY" | "SQLITE" | "CONFLICT";
 }
 export interface MicroSubstitutionPolicy {
   id: string;
@@ -411,6 +412,21 @@ export interface MicroPreparationPolicy {
   family: MicroFamily;
   reference: string;
   lines: { micro_ingredient_id: string; dose_grams: number }[];
+}
+export interface MicroAuthorization extends Entity {
+  formula_id: string;
+  family: MicroFamily;
+  composition_hash: string;
+  decision: "AUTHORIZE" | "REVOKE";
+  reference_hash: string;
+  legacy_resolution?: boolean;
+}
+export interface MicroImportReceipt extends Entity {
+  package_id: string;
+  content_hash: string;
+  catalog_count: number;
+  formula_count: number;
+  actor_id: string;
 }
 export interface MicroPreparation extends Entity {
   family: MicroFamily;
@@ -516,6 +532,8 @@ export interface MillClosure extends Entity {
   final_cost_cents: null;
 }
 export interface Tables {
+  microAuthorizations: MicroAuthorization[];
+  microImportReceipts: MicroImportReceipt[];
   millClosures: MillClosure[];
   productionJourneys: ProductionJourney[];
   productionJourneyLines: ProductionJourneyLine[];

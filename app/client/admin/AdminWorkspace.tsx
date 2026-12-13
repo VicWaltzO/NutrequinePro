@@ -17,6 +17,8 @@ import InventoryView from "@/features/inventario/components/InventoryView";
 import ExpensesView from "@/features/gastos/components/ExpensesView";
 import BalanceView from "@/features/balance/components/BalanceView";
 import ConfigurationView from "@/features/configuracion/components/ConfigurationView";
+import MicroConfigurationGuide from "@/features/microinsumos/components/MicroConfigurationGuide";
+import { fetchAdminState } from "./admin-api";
 import PageHeading from "@/client/admin/PageHeading";
 import type { useAdminNavigation } from "./hooks/useAdminNavigation";
 
@@ -116,6 +118,16 @@ export default function AdminWorkspace({
           {error}
         </div>
       )}
+      {view === "dashboard" && admin && (
+        <MicroConfigurationGuide
+          state={state}
+          admin={admin}
+          reload={async () => {
+            const value = await fetchAdminState();
+            window.dispatchEvent(new CustomEvent("nqp:state-refreshed", { detail: value }));
+          }}
+        />
+      )}
       {view === "dashboard" && (
         <DashboardView s={state} b={balance} go={go} productCards={productCards} saleTable={saleTable} />
       )}
@@ -161,6 +173,8 @@ export default function AdminWorkspace({
           filter={filter}
           productionList={productionList}
           tabs={tabs}
+          run={run}
+          busy={busy}
         />
       )}
       {view === "inventory" && (

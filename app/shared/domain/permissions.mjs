@@ -23,6 +23,8 @@ export const COMMAND_ROLES = Object.freeze({
   MICRO_PREPARATION_CREATE: Object.freeze(["ADMIN", "OPERATOR"]),
   MICRO_FORMULA_SAVE: Object.freeze(["ADMIN"]),
   MICRO_FORMULA_ACTIVATE: Object.freeze(["ADMIN"]),
+  MICRO_FORMULA_AUTHORIZE: Object.freeze(["ADMIN"]),
+  MICRO_FORMULA_REVOKE: Object.freeze(["ADMIN"]),
   MICRO_RECEIPT_SAVE: Object.freeze(["ADMIN"]),
   MICRO_PURCHASE_SAVE: Object.freeze(["ADMIN"]),
   MICRO_PURCHASE_CANCEL: Object.freeze(["ADMIN"]),

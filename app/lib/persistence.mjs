@@ -38,19 +38,42 @@ export function writePlan(before, after, guardId = crypto.randomUUID()) {
       if (previousRows.get(row.id) !== JSON.stringify(row)) {
         const newPublication = table === "microFormulas" && !previousRows.has(row.id) && row.published_at;
         const columns = ["id", "data", ...(RELATIONS[table] ?? [])];
+        if (table === "microImportReceipts")
+          columns.push(
+            "package_id",
+            "content_hash",
+            "catalog_count",
+            "formula_count",
+            "actor_id",
+            "imported_at",
+          );
+        const values = [
+          row.id,
+          JSON.stringify(newPublication ? { ...row, published_at: null, published_by: null } : row),
+          ...(RELATIONS[table] ?? []).map((k) => row[k] ?? null),
+        ];
+        if (table === "microImportReceipts")
+          values.push(
+            row.package_id,
+            row.content_hash,
+            row.catalog_count,
+            row.formula_count,
+            row.actor_id,
+            row.imported_at,
+          );
         const columnNames = columns.join(",");
         const placeholders = columns.map(() => "?").join(",");
         const updates = columns
           .slice(1)
           .map((column) => `${column}=excluded.${column}`)
           .join(",");
+        const conflict =
+          table === "microImportReceipts"
+            ? " ON CONFLICT(id) DO NOTHING"
+            : ` ON CONFLICT(id) DO UPDATE SET ${updates}`;
         plan.push({
-          sql: `INSERT INTO ${SQL_NAMES[table]} (${columnNames}) VALUES (${placeholders}) ON CONFLICT(id) DO UPDATE SET ${updates}`,
-          args: [
-            row.id,
-            JSON.stringify(newPublication ? { ...row, published_at: null, published_by: null } : row),
-            ...(RELATIONS[table] ?? []).map((k) => row[k] ?? null),
-          ],
+          sql: `INSERT INTO ${SQL_NAMES[table]} (${columnNames}) VALUES (${placeholders})${conflict}`,
+          args: values,
         });
         if (newPublication)
           publications.push({

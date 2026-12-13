@@ -1,0 +1,29 @@
+﻿Tarea,ID,Bloque,Prioridad,Criterio,Estado,Evidencia_y_prueba,Observaciones
+NQP26-17,A17-01,Alcance,P1,"Leer ficha oficial, contratos y AGENTS antes de editar",APROBADO,entrada/; diagnostico-previo.txt; final-staged.patch,
+NQP26-17,A17-02,Git,P1,Verificar PR28 ya fusionado y main vigente; worktree aislado,APROBADO,base-main-log.txt; final-metadata.json; git-final.log,
+NQP26-17,A17-03,Diagnóstico,P1,Localizar único botón textual Eliminar en la tabla de Clientes,APROBADO,ui.patch; customer-delete-icon.test.mjs,
+NQP26-17,A17-04,Diagnóstico,P1,Confirmar alcance exacto; no cambiar botón de Sedes ni otros módulos,APROBADO,final-staged.patch; NQP26-17-review.md,
+NQP26-17,A17-05,UI,P1,Sustituir solo texto visible por Trash2 SVG reconocible,APROBADO,final-staged.patch; capturas-sinteticas/*/*focus.png,
+NQP26-17,A17-06,UI,P1,Color rojo usando token danger en temas claro/oscuro,APROBADO,capturas-sinteticas/*/*metrics.json; claro 6.48:1 / oscuro 8.97:1,
+NQP26-17,A17-07,UI,P1,Usar icon-button compatible con tabla y mobile,APROBADO,capturas-sinteticas/*/*focus.png; 40x40/44x44,
+NQP26-17,A17-08,Accesibilidad,P1,aria-label con verbo y nombre de cliente inequívoco,APROBADO,customer-delete-icon.test.mjs; customer-accessibility.yml; SSR independiente,Chrome Windows; sin lector físico ni dispositivo móvil real
+NQP26-17,A17-09,Accesibilidad,P1,"SVG aria-hidden, evitar doble anuncio o solo title",APROBADO,customer-delete-icon.test.mjs; NQP26-17-independent-ssr.log,Chrome Windows; sin lector físico ni dispositivo móvil real
+NQP26-17,A17-10,Accesibilidad,P1,"Foco visible, Tab, Enter y Space operativos",CONFORME_EMULADO,"E2E específica: Tab, Enter, Space, Escape, retorno del foco al cancelar",Chrome Windows; sin lector físico ni dispositivo móvil real
+NQP26-17,A17-11,Accesibilidad,P1,Área objetivo >=40 px escritorio / >=44 px móvil,APROBADO,capturas-sinteticas/*/*metrics.json,Chrome Windows; sin lector físico ni dispositivo móvil real
+NQP26-17,A17-12,Interacción,P1,El botón conserva onClick customer-delete sobre registro correcto,APROBADO,final-staged.patch; customer-delete-icon.test.mjs,
+NQP26-17,A17-13,Interacción,P1,Abrir modal no ejecuta ningún comando ni cambia auditoría,APROBADO,E2E específica: estado completo idéntico y sin requests command al abrir,
+NQP26-17,A17-14,Interacción,P1,Cancelar descarta acción sin mutación de estado,APROBADO,E2E específica: cancelar/Escape sin escritura,
+NQP26-17,A17-15,Interacción,P1,Confirmar realiza CUSTOMER_DELETE sin cambiar contrato ni payload,APROBADO,E2E específica: CUSTOMER_DELETE payload {id} original,
+NQP26-17,A17-16,Seguridad,P0,Conservar autorización de write y roles según reglas reales,APROBADO,E2E roles; NQP26-17-independent-business.log; permisos efectivos conservados,
+NQP26-17,A17-17,Seguridad,P0,"Conservar controles server, no asumir ADMIN-only si no existe",APROBADO,"HTTP OPERATOR 200, VIEWER 403 sin cambios; verify contratos HTTP",
+NQP26-17,A17-18,Datos,P0,"Borrado lógico, ventas/pagos/saldos/historial intactos",APROBADO,E2E entidades/saldos/auditoría conservados y persistencia; 63 tests independientes,
+NQP26-17,A17-19,Datos,P1,"Ningún cambio en API, SQLite, migraciones, dominios",APROBADO,"final-staged.patch: cero cambios API, SQLite o dominio",
+NQP26-17,A17-20,Tabla,P2,Columna de acciones continúa NO ordenable; id estable,APROBADO,E2E última columna sin ordenación; diff conserva IDs/tie/rows,
+NQP26-17,A17-21,Regresión,P1,"E2E nueva fila, modal, cancelar/confirmar, roles",APROBADO,NQP26-17-target-attempt4.log; E2E final completa,
+NQP26-17,A17-22,Regresión,P2,"Chrome 1440/390 y claro/oscuro, sin overflow",CONFORME_EMULADO,capturas-sinteticas: desktop/mobile light/dark focus/modal; sin overflow de documento,Chrome Windows; sin lector físico ni dispositivo móvil real
+NQP26-17,A17-23,Regresión,P1,Verify completo y E2E secuencial sobre build final,APROBADO,NQP26-17-verify-attempt2.log PASS; intento1 conservado; NQP26-17-e2e-final-attempt1.log,
+NQP26-17,A17-24,Revisión,P1,Revisor independiente y corrección P0–P2,APROBADO,NQP26-17-review.md; logs independientes; sin P0-P2 abiertos,
+NQP26-17,A17-25,CI,P1,SHA final completo y CI exacta de PR/push success,APROBADO,final-metadata.json; ci-*.json; ci-*.log,
+NQP26-17,A17-26,Gobierno,P0,PR draft sin merge ni despliegue; solo datos sintéticos,APROBADO,GitHub PR borrador abierto no fusionado; fixtures sintéticos y red local,
+NQP26-17,A17-27,Documentos,P1,Cuatro entregables prefijados en 03/04/05; evidencia/manifiesto,APROBADO,Cuatro rutas finales; MANIFEST.json y SHA256SUMS.txt dentro ZIP,
+NQP26-17,A17-28,Documentos,P2,Conciliar originales sin borrar ni sobrescribir silenciosamente,APROBADO,Comprobación de inexistencia previa; entradas históricas conservadas,

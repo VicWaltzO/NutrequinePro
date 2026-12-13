@@ -9,6 +9,19 @@ export interface ApplicationStore {
   persistState: (before: AppState | null, after: AppState) => Promise<void>;
   ensureState: (identity: Identity) => Promise<AppState>;
   runCommand: (input: unknown, identity: Identity) => Promise<CommandResult>;
+  runCommandWithReplay: (
+    input: unknown,
+    identity: Identity,
+    options?: StoreOptions,
+  ) => Promise<CommandResult & { replayed?: true }>;
+  previewMicroConfiguration: (input: unknown) => Promise<Record<string, unknown>>;
+  importMicroConfiguration: (
+    input: unknown,
+    identity: Identity,
+    expectedRevision: number,
+    previewHash: string,
+    requestId: string,
+  ) => Promise<CommandResult>;
 }
 export interface StoreOptions {
   microSubstitutionPolicies?: import("../shared/types/domain").MicroSubstitutionPolicy[];

@@ -2,6 +2,7 @@ import { effectivePreparationPolicies } from "../features/microinsumos/domain/su
 import { text, today } from "../shared/domain/core.mjs";
 import { presentationSnapshot } from "../shared/domain/presentation.mjs";
 import { guardCoverageMovement, guardCoverageMovementBatch } from "../features/ventas/domain/coverage.mjs";
+import { authorizedDatabasePolicies } from "../features/microinsumos/domain/configuration-import.mjs";
 export function createCommandContext(state, type, payload, actor, clock, options = {}) {
   const uid = () => crypto.randomUUID();
   const add = (t, v) => {
@@ -65,10 +66,13 @@ export function createCommandContext(state, type, payload, actor, clock, options
     request_id: options.request_id,
     partialReservations: options.partialReservations === true,
     microSubstitutionPolicies: options.microSubstitutionPolicies ?? [],
-    microPreparationPolicies: effectivePreparationPolicies(
-      state,
-      options.microPreparationPolicies ?? [],
-      options.microSubstitutionPolicies ?? [],
-    ),
+    microLegacyPreparationPolicies: options.microPreparationPolicies ?? [],
+    microPreparationPolicies:
+      state.config?.micro_authorization_source === "CONFLICT"
+        ? []
+        : [
+            ...authorizedDatabasePolicies(state, options.microPreparationPolicies ?? []),
+            ...effectivePreparationPolicies(state, [], options.microSubstitutionPolicies ?? []),
+          ],
   };
 }

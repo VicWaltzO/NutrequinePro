@@ -73,7 +73,7 @@ test("A38: centésimas, saldo desconocido y familias sin autorizar no fingen suf
   assert.match(html, /1 con saldo no disponible/);
   assert.match(html, /Faltan 0.01 g/);
   assert.match(html, /Rosado/);
-  assert.equal((html.match(/<li>/g) ?? []).length, 2);
+  assert.equal((html.match(/<li>/g) ?? []).length, 3);
   for (const extra of [{ loading: true }, { error: true }]) {
     const pending = render(preventive, extra);
     assert.doesNotMatch(pending, /Precisión|Sin apertura|requiere reposición/);

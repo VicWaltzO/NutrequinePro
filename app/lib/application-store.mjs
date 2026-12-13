@@ -13,6 +13,10 @@ import { writePlan } from "./persistence.mjs";
 import { assertCommandPermission } from "../shared/domain/permissions.mjs";
 import { assertEquivalentReplay, CommandConflictError } from "./command-replay.mjs";
 import { assertConfirmationIntegrity } from "../features/microinsumos/domain/confirmation-integrity.mjs";
+import {
+  buildMicroImportDraft,
+  previewMicroPackage,
+} from "../features/microinsumos/domain/configuration-import.mjs";
 export function createStore(getDatabase, options = {}) {
   async function loadState() {
     const binding = getDatabase();
@@ -74,7 +78,7 @@ export function createStore(getDatabase, options = {}) {
     if (!state) throw new Error("No se pudo inicializar la base de datos.");
     return state;
   }
-  async function runCommand(input, identity) {
+  async function runCommandWithReplay(input, identity, commandOptions = options) {
     const before = await ensureState(identity);
     const actor = before.users.find((user) => user.id === identity.userId && user.is_active);
     if (!actor)
@@ -145,9 +149,9 @@ export function createStore(getDatabase, options = {}) {
     );
     if (duplicate) {
       assertEquivalentReplay(duplicate, command);
-      return { state: before, result: duplicate.entity_id };
+      return { state: before, result: duplicate.entity_id, replayed: true };
     }
-    const outcome = executeCommand(before, command, actor, undefined, options);
+    const outcome = executeCommand(before, command, actor, undefined, commandOptions);
     const audit = outcome.state.audit.at(-1);
     if (!audit) throw new Error("La operación no generó auditoría.");
     audit.request_id = command.request_id;
@@ -155,5 +159,49 @@ export function createStore(getDatabase, options = {}) {
     await persistState(before, outcome.state);
     return outcome;
   }
-  return { loadState, persistState, ensureState, runCommand };
+  async function runCommand(input, identity) {
+    const { state, result } = await runCommandWithReplay(input, identity);
+    return { state, result };
+  }
+  async function previewMicroConfiguration(input) {
+    const state = await loadState();
+    if (!state) throw new DomainError("La configuración inicial del negocio no está disponible.");
+    return previewMicroPackage(state, input);
+  }
+  async function importMicroConfiguration(input, identity, expectedRevision, previewHash, requestId) {
+    const before = await loadState();
+    if (!before) throw new DomainError("La configuración inicial del negocio no está disponible.");
+    const actor = before.users.find(
+      (user) => user.id === identity.userId && user.is_active && user.role === "ADMIN",
+    );
+    if (!actor) throw new DomainError("La importación requiere un ADMIN activo.");
+    if (!Number.isSafeInteger(expectedRevision) || expectedRevision !== before.revision)
+      throw new DomainError("La revisión cambió. Vuelva a previsualizar el paquete.");
+    if (typeof requestId !== "string" || !/^[A-Za-z0-9_.:-]{1,100}$/.test(requestId))
+      throw new DomainError("Identificador de operación inválido.");
+    const existingAudit = before.audit.find(
+      (entry) => entry.request_id === requestId && entry.created_by === actor.id,
+    );
+    if (existingAudit) throw new CommandConflictError("La operación ya fue registrada.");
+    const preview = previewMicroPackage(before, input);
+    if (preview.content_hash !== previewHash)
+      throw new DomainError("El paquete cambió después de la previsualización.");
+    const after = buildMicroImportDraft(before, input, actor, new Date().toISOString());
+    const audit = after.audit.at(-1);
+    if (audit) {
+      audit.request_id = requestId;
+      audit.request_contract_version = 1;
+    }
+    await persistState(before, after);
+    return { state: after, result: after.microImportReceipts.at(-1).id };
+  }
+  return {
+    loadState,
+    persistState,
+    ensureState,
+    runCommand,
+    runCommandWithReplay,
+    previewMicroConfiguration,
+    importMicroConfiguration,
+  };
 }

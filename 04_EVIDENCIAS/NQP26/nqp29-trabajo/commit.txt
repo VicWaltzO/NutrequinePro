@@ -1,0 +1,15 @@
+commit 87fd85db8387ded22c84b9d34ec5b59f62086bb9
+Author:     VicWaltz0 <vicveilfuentes@gmail.com>
+AuthorDate: Fri Nov 13 19:27:44 2026 -0500
+Commit:     VicWaltz0 <vicveilfuentes@gmail.com>
+CommitDate: Fri Nov 13 19:27:44 2026 -0500
+
+    fix(NQP26-29): compatibilizar jornadas con regresiones y esquema historico
+
+commit 3dd50844cf583bc956ef86852f7855ca2402c886
+Author:     VicWaltz0 <vicveilfuentes@gmail.com>
+AuthorDate: Fri Nov 13 19:14:04 2026 -0500
+Commit:     VicWaltz0 <vicveilfuentes@gmail.com>
+CommitDate: Fri Nov 13 19:14:04 2026 -0500
+
+    WIP NQP26-29: planificar jornadas; bloqueo por limite de ciclos y validacion pendiente

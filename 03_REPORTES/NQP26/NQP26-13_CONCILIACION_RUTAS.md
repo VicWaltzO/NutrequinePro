@@ -1,0 +1,17 @@
+# NQP26-13 · Conciliación de rutas y conservación de NQP26-12
+
+Raíz oficial: C:/Users/vicve/Documents/ChatGPT/Nutrequine Pro/Actualizacion_2026-10-24_Codex. Todos los nuevos reportes, scripts auxiliares, logs y bitácora de la entrega se almacenan exclusivamente en 03_REPORTES/04_EVIDENCIAS/05_BITACORA. No se reorganizan ni borran las otras carpetas preexistentes del kit.
+
+Se buscaron archivos NQP26-12 en Documents/ChatGPT y Downloads con rg --files, y en .codex/worktrees; se inspeccionó la ruta de entrega citada por los informes históricos. C:/Users/vicve/Documents/ChatGPT/NQP26-12-entrega y NQP26-13-entrega NO existen ahora. No se crearon destinos alternos.
+
+Se localizaron siete documentos versionados de NQP26-12 en el worktree nqp26-12-ordenamiento-global: sus SHA256 coinciden con las siete copias ya existentes en 03_REPORTES. Se copiaron 291 archivos de evidencia del directorio app/outputs de ese worktree a 04_EVIDENCIAS/NQP26-12_ORIGINALES, cotejando bytes SHA256. Las rutas originales permanecen intactas. No se sobrescribieron archivos distintos: el conciliador añade hash al nombre si hubiera colisión. El manifiesto 05_BITACORA/NQP26-13_CONCILIACION_RUTAS.csv contiene 300 registros: 7 idénticos, 291 copiados y 2 rutas ausentes. Los documentos versionados de otros worktrees son réplicas Git conservadas; no se eliminan.
+
+La evidencia NQP26-12_CIERRE_GITHUB.json y el registro histórico afirman draft/no merged según su fecha antigua. Se preservan sin reescribirlos. Consulta viva de GitHub en esta tarea confirma PR24 closed/merged=true, merge fa6a7eadb95aca1d7fc6cd434c24854a76821ec0, 2026-10-31T04:15:28Z. El estado nuevo se registra aparte; no se atribuye integración a NQP26-13.
+
+El ZIP de entrada permanece en Downloads y sus diez documentos se copiaron a 03_REPORTES, sin extraer carpetas arbitrarias. El worktree gestionado independiente está en .codex/worktrees/nqp26-13-inventario/Nutrequine Pro: contiene código Git y la copia documental segura necesaria para el PR en app/docs/actualizacion-seguridad conforme AGENTS/ficha, no una entrega local paralela. Los datos temporales de esta tarea usan TEMP/TMP en 04_EVIDENCIAS. app/outputs del nuevo worktree es una junction a 04_EVIDENCIAS/NQP26-13_SALIDAS; las herramientas guardan sus evidencias en el destino oficial sin cambiar código.
+
+Limitación: búsqueda dirigida en ubicaciones de trabajo conocidas, no exploración de todos los volúmenes/dispositivos o nube. El SHA256 acredita igualdad de archivos, no reejecución de NQP26-12 ni aceptación empresarial. Solo se publicará documentación sintética segura; logs, capturas, fixtures y manifiestos de rutas locales no se añaden a Git.
+
+Búsqueda ampliada con --hidden --no-ignore, excluyendo node_modules/.git: no aparecen otras entregas NQP26-12 en Documents/ChatGPT. En Downloads se hallaron además los dos ZIP NQP26_11_REVISION_Y_12_INICIO y NQP26_12_REVISION_Y_13_INICIO; se copiaron íntegros a04_EVIDENCIAS, SHA256 iguales y originales preservados. Manifiesto separado NQP26-13_PAQUETES_ORIGINALES.csv (dos paquetes, adicional a los300 registros anteriores).
+
+La ficha NQP26-12.md del kit antiguo Actualizacion_1.1/Kit/02_TAREAS también se preservó y copió a04_EVIDENCIAS/NQP26-12_FICHA_KIT_ORIGINAL.md. SHA256 origen/copia cotejados; comparación con ficha en02_TAREAS oficial registrada en05_BITACORA/NQP26-13_FICHA12_CONCILIADA.csv (manifiesto complementario; no modifica los300 registros de evidencias anteriores).

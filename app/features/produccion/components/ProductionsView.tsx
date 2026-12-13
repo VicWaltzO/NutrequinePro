@@ -1,8 +1,9 @@
 import JourneysView from "./JourneysView";
-import type { AppState, OpenModal } from "@/lib/domain-types";
+import type { AppState, OpenModal, Submit } from "@/lib/domain-types";
 import { SubtabContent } from "@/shared/ui/SubtabContent";
 import { SortableTable, money } from "@/shared/ui";
 import MacroFormulaList from "./MacroFormulaList";
+import MicroFormulas from "../../microinsumos/components/MicroFormulas";
 import type { ReactNode } from "react";
 import type { Searchable } from "@/shared/types/admin";
 export default function ProductionsView({
@@ -16,6 +17,8 @@ export default function ProductionsView({
   productionList,
   filter = "",
   tabs,
+  run,
+  busy,
 }: {
   s: AppState;
   tab: string;
@@ -27,6 +30,8 @@ export default function ProductionsView({
   productionList: ReactNode;
   filter?: string;
   tabs: (options: [string, string][]) => ReactNode;
+  run: Submit;
+  busy: boolean;
 }) {
   return (
     <>
@@ -59,7 +64,10 @@ export default function ProductionsView({
               )}
             </SortableTable>
           ) : tab === "formulas" ? (
-            <MacroFormulaList state={state} write={write} open={open} />
+            <>
+              <MacroFormulaList state={state} write={write} open={open} />
+              <MicroFormulas s={state} admin={admin} run={run} busy={busy} />
+            </>
           ) : (
             productionList
           )}

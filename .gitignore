@@ -53,3 +53,7 @@ work/
 /*.jpeg
 /*.tar.gz
 /*.zip
+
+# ORG-01 local historic preservation; never commit backups or private snapshots.
+08_RESPALDOS/
+07_ARCHIVO_HISTORICO/NQP26-ORG-01_RESPALDO_TEMPORAL/

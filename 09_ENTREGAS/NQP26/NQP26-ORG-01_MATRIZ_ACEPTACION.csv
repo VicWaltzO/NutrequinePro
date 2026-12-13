@@ -1,0 +1,14 @@
+ID,Control,Estado,Evidencia/Pendiente
+ORG-01,Base y rama de trabajo,APROBADO,Commit técnico df35545; commit documental local posterior registrado en git log.
+ORG-02,Suite general completa,APROBADO,"777 pass, 0 fail, 6 TODO; exit 0."
+ORG-03,E2E completa,APROBADO,61/61 E2E; TEST_NETWORK_GUARD_ACTIVE activo.
+ORG-04,Format check y tres documentos,APROBADO,Tres Markdown ajustados; format:check PASS.
+ORG-05,Build,APROBADO,"Build local, auditoría de distribución y package:module aprobados."
+ORG-06,Documentación raíz y control,APROBADO,"10 carpetas permanentes presentes; 246 documentos trasladados y verificados, 39 duplicados exactos ya cubiertos en app/docs."
+ORG-07,AGENTS permanente,APROBADO,app/AGENTS.md actualizado; rutas permanentes y privacidad indicadas.
+ORG-08,Retirar carpeta antigua,APROBADO,Origen movido a 07_ARCHIVO_HISTORICO/NQP26-ORG-01_RESPALDO_TEMPORAL; original conservado.
+ORG-09,Equivalencias rutas,APROBADO,"187 equivalencias; 41 referencias del plan maestro actualizadas, 146 históricas preservadas; sin dependencias activas antiguas."
+ORG-10,ZIP revisión sanitizado,APROBADO,"ZIP incluye solo cinco entregables de texto/CSV; sin logs, bases ni capturas."
+ORG-11,Revisión independiente,APROBADO,Revisión documental/hash/exclusiones actualizada; ver informe existente.
+ORG-12,NQP26-41,EN_ESPERA,No iniciar implementación funcional de NQP26-41 en ORG-01.
+ORG-13,Commit local y push,APROBADO,Commit técnico y commit documental locales; sin push/merge/deploy.

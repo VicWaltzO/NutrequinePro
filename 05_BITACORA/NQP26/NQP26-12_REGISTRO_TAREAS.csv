@@ -1,0 +1,2 @@
+"Tarea","Fecha","Zona","Estado","Rama","Base","SHA_funcional","SHA_final","PR","CI_final","Resultado","Observacion"
+"NQP26-12","2026-10-30","America/Bogota","CONFORME","codex/nqp26-12-ordenamiento-global","6f5c7921825afebd9a8d5afd997a016ffb39e7cf","7e6d909a961589322812e8a6b120d4e2bc99a048","e2fe1f5113a8485af0e0b36a4c67e11bc1d3ff43","https://github.com/VicWaltzO/NutrequinePro/pull/24","https://github.com/VicWaltzO/NutrequinePro/actions/runs/41136580325","completed/success","Draft; sin fusion ni despliegue; original preservado; 427PASS y 6TODO; E2E36/36"

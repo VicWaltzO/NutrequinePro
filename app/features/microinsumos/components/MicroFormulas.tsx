@@ -23,6 +23,7 @@ export default function MicroFormulas({
   const [expected, setExpected] = useState(0);
   const [lines, setLines] = useState<Line[]>([]);
   const [notes, setNotes] = useState("");
+  const [references, setReferences] = useState<Record<string, string>>({});
   const form = useRef<HTMLFormElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
@@ -82,6 +83,8 @@ export default function MicroFormulas({
         const drafts = s.microFormulas
           .filter((f) => f.family === family.id && !f.published_at)
           .sort((a, b) => b.version - a.version);
+        const auth = s.microAuthorizations.filter((row) => row.formula_id === active?.id).at(-1);
+        const approved = auth?.decision === "AUTHORIZE";
         return (
           <section key={family.id} className="micro-formula-family" aria-label={`Fórmula ${family.label}`}>
             <h4>{family.label}</h4>
@@ -90,6 +93,55 @@ export default function MicroFormulas({
               detail(active)
             ) : (
               <p>Sin fórmula activa. Registre los microinsumos y las dosis autorizadas antes de activar.</p>
+            )}
+            {active && admin && (
+              <div className="micro-formula-authorization">
+                <p>{approved ? "Autorización vigente" : "Sin autorización vigente"}</p>
+                <Input
+                  label="Referencia de aprobación"
+                  value={references[family.id] ?? ""}
+                  onChange={(value) => setReferences({ ...references, [family.id]: value })}
+                  required
+                  maxLength={200}
+                />
+                {approved ? (
+                  <button
+                    type="button"
+                    disabled={busy || !references[family.id]}
+                    onClick={() =>
+                      run("MICRO_FORMULA_REVOKE", {
+                        formula_id: active.id,
+                        family: family.id,
+                        reference: references[family.id],
+                        expected_revision: s.revision,
+                      })
+                    }
+                  >
+                    Revocar autorización
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={busy || !references[family.id]}
+                    onClick={() =>
+                      run("MICRO_FORMULA_AUTHORIZE", {
+                        formula_id: active.id,
+                        family: family.id,
+                        reference: references[family.id],
+                        expected_revision: s.revision,
+                      })
+                    }
+                  >
+                    Autorizar preparación
+                  </button>
+                )}
+                {auth && (
+                  <small>
+                    Evento {auth.decision === "AUTHORIZE" ? "autorizado" : "revocado"} · {auth.created_at} ·{" "}
+                    {s.users.find((user) => user.id === auth.created_by)?.name ?? "Administrador"}
+                  </small>
+                )}
+              </div>
             )}
             {admin && (
               <button

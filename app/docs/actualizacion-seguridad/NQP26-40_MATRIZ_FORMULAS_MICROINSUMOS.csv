@@ -1,0 +1,16 @@
+ID,Severidad,Área,Requisito,Resultado,Evidencia,Limitación
+H01,Alta operativa,Inicialización,Existencia de catálogo maestro 17,No en seeds ni migraciones,seedState emptyState y migraciones 0001/0004 sin inserts; NQP26-24,Estado instalado requiere inspección de BD
+H02,Alta operativa,Base concreta,Determinar existencia activa/autorizada en BD del hallazgo,No verificado,No se abrió una base empresarial,Requiere consulta de solo lectura sobre ruta elegida por responsable
+H03,Alta preparación,Autorización,Política exacta privada requerida,Confirmado,preparationAuthorization y default [] en server/application.mts,Aprobación y configuración de instancia no inspeccionadas
+H04,Media,Alerta,Condición exacta de unavailable_families,Confirmado,alerts.mjs verifica cabecera activa publicada autorizada líneas e ingredientes,El mensaje no identifica el predicado fallido
+H05,Media,UI,Encontrabilidad de fórmulas,Baja descubribilidad,InventoryView micros; MicroInventory renderiza fórmulas después del catálogo,No hay acceso directo desde Producción
+H06,Baja integridad,SQLite,FK e integridad de líneas,Referencias estructurales protegidas,0001/0004 FK unique checks triggers y pruebas,No impone completitud del catálogo de 17 IDs
+H07,Sin regresión aritmética detectada,Especificación,Pesos por núcleo,16.65 kg Rosado; 17.45 kg Verde/Amarillo,NQP26-20_REPORTE y NQP26-20_ORDEN_CODEX,Contraste documental; receta de empresa no replicada
+A01,Propuesta,Diagnóstico,Mostrar motivo por familia,Propuesto,Separar catálogo ausente fórmula inactiva política ausente líneas/ingredientes inválidos,Solo lectura y sin datos privados sensibles
+A02,Propuesta,Usabilidad,Acceso directo a fórmulas,Propuesto,Acción contextual y entrada al principio de Microinsumos,Respetar permisos por rol
+A03,Prueba,Instalación,Fresh install sin seed privado,Pendiente,Verificar estado vacío esperado y explicación del aviso,Fixture sintético
+A04,Prueba,Upgrade,Migración desde esquema previo,Pendiente,Preservación de filas y producción; tablas nuevas sin inserts,DB desechable
+A05,Prueba,Autorización,Política exacta y casos divergentes,Pendiente,Ausente obsoleta familia dosis y líneas divergentes rechazan,No usar políticas empresariales en test
+A06,Prueba,Pesos,Escalado para 20 núcleos,Pendiente,333.00 kg y 349.00 kg usando fixture protegido,No versionar receta en producción
+A07,Prueba,UI,Accesibilidad y ruta,Propuesto,Teclado lector pantalla móvil y acceso desde alerta,Prueba manual sintética
+A08,Prueba,No mutación,Consulta de alertas,Propuesto,Sin cambios en revisión ledger stock auditoría o producción,Base sintética aislada

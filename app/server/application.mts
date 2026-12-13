@@ -22,6 +22,10 @@ import { cookieValue, installHttpSecurity, sessionCookie, verifyCsrf } from "./h
 import { serveFrontend } from "./frontend.mts";
 import { documentModel, renderReport } from "./reports.mts";
 import { canExportDocuments } from "../features/documentos/domain/common.ts";
+import {
+  authorizedDatabasePolicies,
+  familyDiagnostics,
+} from "../features/microinsumos/domain/configuration-import.mjs";
 
 function objectBody(request: FastifyRequest): Record<string, unknown> {
   if (!request.body || typeof request.body !== "object" || Array.isArray(request.body))
@@ -186,19 +190,59 @@ export async function createLocalServer(
     server.get("/api/micro-preparations", (request) =>
       serialized(async () => {
         const { state, session } = await authorized(request);
+        const rawPolicies = config.micro_preparation_policies ?? [];
+        const substitutionPolicies = effectivePreparationPolicies(
+          state,
+          [],
+          config.micro_substitution_policies ?? [],
+        );
+        const operationalPolicies =
+          state.config?.micro_authorization_source === "CONFLICT"
+            ? []
+            : [...authorizedDatabasePolicies(state, rawPolicies), ...substitutionPolicies];
         return {
           ...preparationOverview(
             state,
-            effectivePreparationPolicies(
-              state,
-              config.micro_preparation_policies ?? [],
-              config.micro_substitution_policies ?? [],
-            ),
+            operationalPolicies,
             new Date(dependencies.clock?.() ?? Date.now()).toISOString(),
           ),
           can_create: session.actor.role !== "VIEWER",
+          diagnostics: familyDiagnostics(
+            state,
+            config.micro_preparation_policies ?? [],
+            substitutionPolicies,
+          ),
           substitutions: config.micro_substitution_policies ?? [],
         };
+      }),
+    );
+    server.post("/api/micro-configuration/preview", (request) =>
+      serialized(async () => {
+        const { session } = await authorized(request, true);
+        if (session.actor.role !== "ADMIN")
+          throw new HttpError(403, "Se requieren permisos de administrador.");
+        const body = objectBody(request);
+        if (Buffer.byteLength(JSON.stringify(body.package), "utf8") > 200_000)
+          throw new HttpError(413, "El paquete supera el límite de importación.");
+        return store.previewMicroConfiguration(body.package);
+      }),
+    );
+    server.post("/api/micro-configuration/import", (request) =>
+      serialized(async () => {
+        const { session } = await authorized(request, true);
+        if (session.actor.role !== "ADMIN")
+          throw new HttpError(403, "Se requieren permisos de administrador.");
+        const body = objectBody(request);
+        if (Buffer.byteLength(JSON.stringify(body.package), "utf8") > 200_000)
+          throw new HttpError(413, "El paquete supera el límite de importación.");
+        const outcome = await store.importMicroConfiguration(
+          body.package,
+          { userId: session.actor.id, displayName: session.actor.name },
+          Number(body.expected_revision),
+          String(body.preview_hash ?? ""),
+          String(body.request_id ?? ""),
+        );
+        return outcome;
       }),
     );
     server.get("/api/state", (request) =>
@@ -266,11 +310,19 @@ export async function createLocalServer(
               "Vincule credenciales a otro administrador activo antes de retirar el último acceso administrativo local.",
             );
         }
-        const outcome = await store.runCommand(command, {
-          userId: session.actor.id,
-          displayName: session.actor.name,
-        });
-        if (command.type === "USER_SAVE" && typeof outcome.result === "string")
+        const { replayed, ...outcome } = await store.runCommandWithReplay(
+          command,
+          {
+            userId: session.actor.id,
+            displayName: session.actor.name,
+          },
+          {
+            partialReservations: dependencies.partialReservations === true,
+            microPreparationPolicies: config.micro_preparation_policies ?? [],
+            microSubstitutionPolicies: config.micro_substitution_policies ?? [],
+          },
+        );
+        if (!replayed && command.type === "USER_SAVE" && typeof outcome.result === "string")
           authentication.revoke(outcome.result, session.actor.id);
         return outcome;
       }),

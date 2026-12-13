@@ -1,0 +1,1 @@
+Render SSR aislado del componente puro; no hay servidor comercial experimental ni ruta para activarlo. Sin overflow en 1440/390 y claro/oscuro.

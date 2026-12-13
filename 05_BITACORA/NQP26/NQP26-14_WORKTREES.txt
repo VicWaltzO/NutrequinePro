@@ -1,0 +1,68 @@
+worktree C:/Users/vicve/Documents/ChatGPT/Nutrequine Pro
+HEAD 1a2410708e82bf6493bfa0b1d62a05945cd12806
+branch refs/heads/codex/presentaciones-cascoplus
+
+worktree C:/Users/vicve/.codex/worktrees/nqp26-00-diagnostico/Nutrequine Pro
+HEAD fb3f9ce62d2454a676499149c82593517fa54569
+branch refs/heads/codex/nqp26-00-diagnostico
+
+worktree C:/Users/vicve/.codex/worktrees/nqp26-01-invariantes/Nutrequine Pro
+HEAD e53ad1a9b5b82b38660558db36723c8609345f1f
+branch refs/heads/codex/nqp26-01-invariantes
+
+worktree C:/Users/vicve/.codex/worktrees/nqp26-02-tarjetas/Nutrequine Pro
+HEAD ef284a7089f7c6546193ab4ab423d051a0d0244a
+branch refs/heads/codex/nqp26-02-lineas-unicas-venta
+
+worktree C:/Users/vicve/.codex/worktrees/nqp26-03-venta-vacia/Nutrequine Pro
+HEAD 13ef2117da652fe66507bfb4292b0f678ffc9da6
+branch refs/heads/codex/nqp26-03-venta-vacia
+
+worktree C:/Users/vicve/.codex/worktrees/nqp26-04-reservas-parciales/Nutrequine Pro
+HEAD 35eebab9d10029873e2c8609083a092add29f251
+branch refs/heads/codex/nqp26-04-reservas-parciales
+
+worktree C:/Users/vicve/.codex/worktrees/nqp26-05-cola-reservas/Nutrequine Pro
+HEAD 36ce42fcae493cafd5c17c5889d8a650bf0a9270
+branch refs/heads/codex/nqp26-05-cola-reservas
+
+worktree C:/Users/vicve/.codex/worktrees/nqp26-06-fecha-entrega/Nutrequine Pro
+HEAD c094a2e2959d65247099d07e1d2f3d3b4974f84d
+branch refs/heads/codex/nqp26-06-fecha-entrega
+
+worktree C:/Users/vicve/.codex/worktrees/nqp26-07-entrega-ux/Nutrequine Pro
+HEAD 7f987c547968a0c555adaa13cbac694755cfbfee
+branch refs/heads/codex/nqp26-07-entrega-ux
+
+worktree C:/Users/vicve/.codex/worktrees/nqp26-08-aviso-global/Nutrequine Pro
+HEAD 661fb129488bf3b54ae50abd77b7537c1cf91248
+branch refs/heads/codex/nqp26-08-indexacion
+
+worktree C:/Users/vicve/.codex/worktrees/nqp26-09-clientes-homonimos/Nutrequine Pro
+HEAD b195a904901b44af21b8c6ad96eddcc73392f217
+branch refs/heads/codex/nqp26-09-clientes-homonimos
+
+worktree C:/Users/vicve/.codex/worktrees/nqp26-10-sede-optativa/Nutrequine Pro
+HEAD 7120e3a3127995cf0d86017af8227e0e7d8c6a1b
+branch refs/heads/codex/nqp26-10-sede-optativa
+
+worktree C:/Users/vicve/.codex/worktrees/nqp26-12-ordenamiento-global/Nutrequine Pro
+HEAD e2fe1f5113a8485af0e0b36a4c67e11bc1d3ff43
+branch refs/heads/codex/nqp26-12-ordenamiento-global
+
+worktree C:/Users/vicve/.codex/worktrees/nqp26-13-inventario/Nutrequine Pro
+HEAD 9ee058311fa1a60da613bfc277bf9e24cd0364ee
+branch refs/heads/codex/nqp26-13-inventario-selectores
+
+worktree C:/Users/vicve/.codex/worktrees/nqp26-14-orden-az/Nutrequine Pro
+HEAD 46bf47e92c9d89539073b5112b0bb0acc4817432
+branch refs/heads/codex/nqp26-14-orden-az-automatico-en-todos
+
+worktree C:/Users/vicve/.codex/worktrees/t00-linea-base/Nutrequine Pro
+HEAD 763b8def861960bc98c818669ab8e0fbea83ec32
+branch refs/heads/codex/produccion-nucleos-decimales
+
+worktree C:/Users/vicve/Documents/ChatGPT/NQP26-11-inventario
+HEAD 1ed523e67b6e8b4c9ad4943d26b013a1aa9e4d2e
+branch refs/heads/codex/nqp26-11-inventario-tablas
+

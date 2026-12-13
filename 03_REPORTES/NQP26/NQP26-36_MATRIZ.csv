@@ -1,0 +1,48 @@
+﻿Tarea,Control,Bloque,Prioridad,Criterio de aceptación propuesto,Estado,Evidencia requerida
+NQP26-36,A36-01,Gobernanza,P0,"Verificar PR #48 fusionado, main/origin/main y SHA 2536fba1, sin asumir que fusionar equivale a revisión técnica final.",VERIFICADO_TECNICO,GitHub PR48 merged y origin/main 2536fba1; gate.json
+NQP26-36,A36-02,Gobernanza,P0,"Si existe revisión Codex nueva en curso, realizar solo diagnóstico de lectura; bloquear modificaciones hasta tener resultado final sobre SHA integrado.",VERIFICADO_TECNICO,Resumen Codex completed 3c627940 sin hallazgos; gate.json
+NQP26-36,A36-03,Gobernanza,P0,Confirmar alcance oficial NQP26-36 y fuentes R44-R45 antes del diseño.,VERIFICADO_TECNICO,Ficha oficial y fuentes A/B R44-R45; diagnostico previo
+NQP26-36,A36-04,Gobernanza,P0,Worktree independiente desde main actualizado y sin tocar checkout de otras tareas.,VERIFICADO_TECNICO,Worktree nqp26-36-alertas desde origin/main; git metadata
+NQP26-36,A36-05,Gobernanza,P0,Documentar comportamiento previo de alertas y brecha real antes de editar.,VERIFICADO_TECNICO,Reporte: evaluatePreparation/preparationOverview antes de editar
+NQP26-36,A36-06,Dominio preventivo,P0,Calcular mínimo por microinsumo activo usando 20 × mayor dosis entre las dos fórmulas activas.,VERIFICADO_TECNICO,micro-alerts.test.mjs maximo + independent36 7g/11g
+NQP26-36,A36-07,Dominio preventivo,P0,Un microinsumo presente en una sola fórmula activa usa esa dosis; no tomar promedio ni inventar la otra.,VERIFICADO_TECNICO,micro-alerts.test.mjs ingrediente exclusivo tras activacion
+NQP26-36,A36-08,Dominio preventivo,P0,No sumar dosis de ambas familias para un mismo ingrediente; usar máximo.,VERIFICADO_TECNICO,independent36 maximum not sum
+NQP26-36,A36-09,Dominio preventivo,P0,No alertar preventivamente por sustituto agotado que no forma parte de ninguna fórmula activa.,VERIFICADO_TECNICO,micro-alerts.test.mjs sustitucion excluye preventivo agotado
+NQP26-36,A36-10,Dominio preventivo,P0,"No deducir demanda preventiva de versiones antiguas, borradores ni órdenes históricas.",VERIFICADO_TECNICO,micro-alerts.test.mjs borrador ignorado e historico de orden
+NQP26-36,A36-11,Dominio preventivo,P1,"Si falta fórmula activa en una familia, no inventar dosis ni mostrar falsa suficiencia.",VERIFICADO_TECNICO,micro-alerts.test.mjs familias sin cabeza/politica; UI incompleta
+NQP26-36,A36-12,Dominio preventivo,P1,"Validar integridad de ingredientes y fórmulas: sin duplicados, ID reservado 14 excluido.",VERIFICADO_TECNICO,micro-alerts.test.mjs duplicados inactivos ID14
+NQP26-36,A36-13,Dominio preventivo,P0,Comparar umbral exacto con stock físico actual proveniente del ledger v2 o apertura válida.,VERIFICADO_TECNICO,micro-alerts.test.mjs igualdad/ledger 1999 centesimas
+NQP26-36,A36-14,Dominio preventivo,P0,Respetar unidades internas dosis_grams y cantidad_hundredths sin confundir kg con g.,VERIFICADO_TECNICO,micro-alerts.test.mjs 0.01/0.5/1g/20 nucleos
+NQP26-36,A36-15,Dominio preventivo,P1,Definir explícitamente igualdad con umbral: no generar aviso cuando la existencia cubre íntegramente el mínimo.,VERIFICADO_TECNICO,micro-alerts.test.mjs igualdad y deficit 1 centesima
+NQP26-36,A36-16,Dominio preventivo,P1,"La alerta preventiva solo informa; no crea compras, asignaciones, reservas ni consumos.",VERIFICADO_TECNICO,independent36 estado congelado; HTTP SQLite lectura pura
+NQP26-36,A36-17,Órdenes pendientes,P0,"Calcular faltantes por preparación pendiente con su formula_id específico, incluso si ya no es fórmula activa.",VERIFICADO_TECNICO,independent36 receta historica sin politica vigente
+NQP26-36,A36-18,Órdenes pendientes,P0,Exponer diferencia faltante exacta por microinsumo y por orden; no mezclar con mínimos preventivos.,VERIFICADO_TECNICO,micro-alerts.test.mjs y E2E dos avisos simultaneos
+NQP26-36,A36-19,Órdenes pendientes,P0,Excluir órdenes confirmadas o supersedidas de alerta de faltantes pendiente.,VERIFICADO_TECNICO,"independent36 solo PENDING, confirmadas/supersedidas excluidas"
+NQP26-36,A36-20,Órdenes pendientes,P0,Conservar balance de asignación propio y compromisos de otras órdenes para calcular faltante real.,VERIFICADO_TECNICO,micro-alerts.test.mjs compromisos propios/terceros
+NQP26-36,A36-21,Órdenes pendientes,P1,Una orden con asignación propia suficiente no debe alertar por déficit que pertenece a otra.,VERIFICADO_TECNICO,independent36 credito propio una vez
+NQP26-36,A36-22,Órdenes pendientes,P0,Evitar doble descuento del inventario por compromisos y confirmaciones de núcleos.,VERIFICADO_TECNICO,micro-alerts.test.mjs confirmacion8 sin doble descuento; regresion NQP28
+NQP26-36,A36-23,Órdenes pendientes,P0,Sustituciones NQP25 conservan ID físico de colina y biocolina y fórmula de cada preparación.,VERIFICADO_TECNICO,regresion micro-substitutions y mezcla10+10; prueba sustitucion NQP36
+NQP26-36,A36-24,Órdenes pendientes,P1,Repartos 4+6 de preparaciones no duplican faltantes de orden ni consumos.,VERIFICADO_TECNICO,regresion NQP29 grupos4+6; proyeccion por preparation_id
+NQP26-36,A36-25,Órdenes pendientes,P1,La insuficiencia informativa no promete atención simultánea de varias órdenes sin reserva formal.,VERIFICADO_TECNICO,E2E mensaje saldo libre compartido y sin promesa simultanea
+NQP26-36,A36-26,Actualización,P0,Confirmar una compra actualiza alertas usando stock real tras commit y sin duplicar gasto.,VERIFICADO_TECNICO,HTTP SQLite NQP36 compra y replay; E2E compra elimina avisos
+NQP26-36,A36-27,Actualización,P0,Compra rectificada NQP35 recalcula avisos con saldo prospectivo y sin modificar historial.,VERIFICADO_TECNICO,micro-alerts.test.mjs compra rectificada25a20
+NQP26-36,A36-28,Actualización,P0,Confirmación NQP28 actualiza stock y alerta preventiva / pendientes tras commit.,VERIFICADO_TECNICO,E2E confirmacion5.01 y unit confirmacion parcial; regresion NQP28
+NQP26-36,A36-29,Actualización,P1,Rectificación NQP34 con RETURN recuperable y solo AUDIT_ONLY se refleja físicamente según modo.,VERIFICADO_TECNICO,micro-alerts.test.mjs RETURN recuperable y AUDIT_ONLY tras cierre
+NQP26-36,A36-30,Actualización,P1,Activar fórmula nueva actualiza máximos preventivos sin recalcular órdenes existentes.,VERIFICADO_TECNICO,micro-alerts.test.mjs activacion conserva orden historica
+NQP26-36,A36-31,Actualización,P1,Revertir asignación libera compromisos y reevalúa faltantes.,VERIFICADO_TECNICO,micro-alerts.test.mjs MICRO_ASSIGNMENT_REVERSE
+NQP26-36,A36-32,Actualización,P1,Recalcular a partir de revision vigente y evitar avisos caché tras transacción.,VERIFICADO_TECNICO,HTTP revision fresca tras compra/CAS; UI igualdad de revision
+NQP26-36,A36-33,Seguridad,P0,Cualquier consulta de alertas es read-only; no escribir en SQLite desde GET.,VERIFICADO_TECNICO,HTTP/SQLite NQP36 compara estado antes/despues de cada GET
+NQP26-36,A36-34,Seguridad,P0,"ADMIN, OPERATOR y VIEWER pueden consultar; operaciones siguen sus permisos originales.",VERIFICADO_TECNICO,"HTTP NQP36 tres roles401/403, CSRF y permisos heredados"
+NQP26-36,A36-35,Seguridad,P0,"No publicar recetas/dosis privadas en Git, bundles públicos, logs ni capturas.",VERIFICADO_TECNICO,check:distribution; diff solo datos sinteticos y documentacion sanitizada
+NQP26-36,A36-36,Seguridad,P1,No modificar política de receta privada ni habilitar reservas I14–I19.,VERIFICADO_TECNICO,diff sin cambio de permisos/reservas; 6 TODO historicos intactos
+NQP26-36,A36-37,Seguridad,P0,"No migrar ni usar datos empresariales reales, no desplegar ni fusionar.",VERIFICADO_TECNICO,sin merge/deploy; bases sinteticas temporales; git staged audit
+NQP26-36,A36-38,Presentación,P1,"Distinguir claramente alerta preventiva de faltante por orden, sin confundir con error irreversible.",VERIFICADO_TECNICO,E2E headings preventivas y faltantes de esta orden
+NQP26-36,A36-39,Presentación,P1,"Mostrar ingrediente, cantidad faltante, unidad y contexto de orden al consultar detalles.",VERIFICADO_TECNICO,E2E0.01g con ingredientes en articulo de orden; capturas1440/390
+NQP26-36,A36-40,Presentación,P1,Preservar patrón sobrio y no implementar anticipadamente agrupamiento global NQP38.,VERIFICADO_TECNICO,diff limitado a microinsumos; sin franja global NQP38
+NQP26-36,A36-41,Presentación,P1,"Mensajes de ausencia de fórmulas o aperturas indican dato no disponible, no cero suficiente.",VERIFICADO_TECNICO,tests sin cabeza/apertura; UI evaluacion incompleta y saldo no disponible
+NQP26-36,A36-42,Presentación,P1,"Lectura por teclado/lector, aria-live sobria y foco, sin alertas duplicadas en cada render.",VERIFICADO_TECNICO,E2E teclado/foco heredado; status aria-atomic sin repetir lista; capturas
+NQP26-36,A36-43,Pruebas,P0,"Pruebas unitarias sobre máximo, sustitución y órdenes incompletas, requisito oficial.",VERIFICADO_TECNICO,9 pruebas principales +7 independientes
+NQP26-36,A36-44,Pruebas,P0,"Pruebas de regresión de compras, consumo, producción, costos e históricos.",VERIFICADO_TECNICO,verify final regresion global compras consumo produccion costos historicos
+NQP26-36,A36-45,Pruebas,P0,Revisión independiente sin contexto con pruebas adversariales y dos ciclos automáticos como máximo.,VERIFICADO_TECNICO,acta independiente sin contexto con7 adversariales; ciclo1 lint; cero P0-P2
+NQP26-36,A36-46,Pruebas,P0,Ejecutar verify final completo y E2E tras build sobre SHA final.,VERIFICADO_TECNICO,verify final y E2E tras build; CI push y pull_request SHA final
+NQP26-36,A36-47,Entrega,P0,"Comprobar push y ambas CI del SHA final; PR borrador, cuatro entregables oficiales y manifiesto.",VERIFICADO_TECNICO,"PR borrador, push verificado, CI ambas, ZIP con manifiesto SHA256"
