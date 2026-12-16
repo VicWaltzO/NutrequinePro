@@ -12,7 +12,7 @@ export const titles: Record<string, string> = {
   return: "Registrar devolución",
   reconcile: "Costos y conciliación",
   "production-quantities": "Rectificar producción",
-  formula: "Editar fórmula · nueva versión",
+  formula: "Nueva fórmula de macroinsumos",
   "customer-delete": "Eliminar cliente",
   customer: "Cliente",
   site: "Sede",

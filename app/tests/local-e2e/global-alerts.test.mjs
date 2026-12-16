@@ -7,6 +7,7 @@ import { chromium, expect } from "playwright/test";
 import { localAppFixture } from "../helpers/local-app-server.mjs";
 import { coverageFixture } from "../helpers/coverage-fixtures.mjs";
 import { diskFixture } from "../helpers/persistence-fixtures.mjs";
+import { OPERATIONAL_IDS } from "../../features/microinsumos/domain/configuration-import.mjs";
 
 test(
   "A38: ocho micros, coexistencia, persistencia, carreras, resolución y accesibilidad en cuatro vistas",
@@ -52,6 +53,15 @@ test(
         source: "Prueba sintética",
         unit_cost: "1",
         notes: "",
+      });
+    }
+    // Complete the catalog so the stock alert is the only condition to resolve.
+    // These additional entries are outside both formulas and have no opening balance.
+    for (const i of OPERATIONAL_IDS.filter((id) => id > 8)) {
+      await command("MICRO_SAVE", {
+        operational_id: i,
+        name: `Ingrediente sintético ${i}`,
+        is_active: true,
       });
     }
     const policies = [];

@@ -742,8 +742,12 @@ td.strong {
 .balance-lines > div:last-child dt {
   color: inherit;
 }
+.formula-list,
+.micro-formulas {
+  padding-inline: 20px;
+}
 .formula-list {
-  padding: 20px;
+  padding-block: 20px;
 }
 .formula-list details {
   margin-bottom: 18px;
@@ -1381,7 +1385,8 @@ code {
   overflow-wrap: anywhere;
 }
 
-.formula-list h2 {
+.formula-list > h2,
+.micro-formulas > h3 {
   margin: 0 0 16px;
   font-size: 1.0625rem;
 }

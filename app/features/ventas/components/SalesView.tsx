@@ -25,6 +25,15 @@ export default function SalesView({
   saleTable: (rows: Sale[]) => ReactNode;
   tabs: (options: [string, string][]) => ReactNode;
 }) {
+  const matchSaleHistory = (record: Searchable, saleId: string) => {
+    const sale = find(state, "sales", saleId);
+    return match({
+      ...record,
+      customer_id: sale?.customer_id,
+      site_id: sale?.site_id,
+      reference: sale?.code,
+    });
+  };
   return (
     <>
       {tabs([
@@ -42,7 +51,7 @@ export default function SalesView({
             <SortableTable
               heads={["Código", "Venta", "Motivo", "Usuario", "Fecha"]}
               rows={state.corrections
-                .filter((x) => x.entity_type === "SALE" && match(x))
+                .filter((x) => x.entity_type === "SALE" && matchSaleHistory(x, x.entity_id))
                 .slice()
                 .reverse()}
               values={[
@@ -71,7 +80,10 @@ export default function SalesView({
           ) : tab === "returns" ? (
             <SortableTable
               heads={["Devolución", "Venta", "Fecha", "Motivo", "Reducción económica"]}
-              rows={state.returns.filter(match).slice().reverse()}
+              rows={state.returns
+                .filter((x) => matchSaleHistory(x, x.sale_id))
+                .slice()
+                .reverse()}
               values={[
                 (x) => x.code,
                 (x) => find(state, "sales", x.sale_id)?.code,

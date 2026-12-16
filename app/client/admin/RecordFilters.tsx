@@ -36,6 +36,13 @@ export default function RecordFilters({
   to: string;
   setTo: Dispatch<SetStateAction<string>>;
 }) {
+  if (view === "productions" && tab === "formulas") return null;
+  const ingredients = view === "productions" && tab === "ingredients";
+  const paymentHistory = view === "collections" && tab === "payments";
+  const saleHistory = view === "sales" && ["corrections", "returns"].includes(tab);
+  const hasCustomer = view === "sales" || view === "collections";
+  const hasStatus =
+    (hasCustomer || view === "productions") && !ingredients && !paymentHistory && !saleHistory;
   let statusOptions: (string | { id: string; name: string })[] = [
     "DRAFT",
     "CONFIRMED",
@@ -61,34 +68,34 @@ export default function RecordFilters({
         <Search size={17} />
         <input
           aria-label="Buscar registros"
-          placeholder="Buscar nombre, código o referencia…"
+          placeholder={ingredients ? "Buscar insumo…" : "Buscar registros…"}
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
       </div>
       <Input label="Desde" type="date" value={from} onChange={setFrom} />
       <Input label="Hasta" type="date" value={to} onChange={setTo} />
-      {["sales", "collections"].includes(view) && (
-        <>
-          <Select
-            order="nominal"
-            label="Cliente"
-            value={client}
-            onChange={setClient}
-            options={state.customers}
-            empty="Todos"
-          />
-          <Select
-            order="nominal"
-            label="Sede"
-            value={site}
-            onChange={setSite}
-            options={state.sites}
-            empty="Todas"
-          />
-        </>
+      {hasCustomer && (
+        <Select
+          order="nominal"
+          label="Cliente"
+          value={client}
+          onChange={setClient}
+          options={state.customers}
+          empty="Todos"
+        />
       )}
-      {["sales", "collections", "productions"].includes(view) && (
+      {hasCustomer && !paymentHistory && (
+        <Select
+          order="nominal"
+          label="Sede"
+          value={site}
+          onChange={setSite}
+          options={state.sites}
+          empty="Todas"
+        />
+      )}
+      {hasStatus && (
         <Select label="Estado" value={filter} onChange={setFilter} empty="Todos" options={statusOptions} />
       )}
       <button

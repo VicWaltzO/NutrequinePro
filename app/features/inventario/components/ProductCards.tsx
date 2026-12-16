@@ -4,6 +4,8 @@ import { ProductImage, weight, num } from "@/shared/ui";
 import { unitLabels } from "@/shared/domain/presentation.mjs";
 
 export default function ProductCards({ s: state }: { s: AppState }) {
+  if (state.products.length === 0)
+    return <p className="metadata">Todavía no hay productos en el catálogo.</p>;
   return (
     <div className="product-grid">
       {state.products.map((p) => {

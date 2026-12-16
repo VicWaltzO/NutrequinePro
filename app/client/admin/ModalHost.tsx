@@ -78,7 +78,9 @@ export default function ModalHost({
         <h2 id="operation-dialog-title">
           {visibleModal?.kind === "correct"
             ? "Rectificar venta"
-            : (titles[visibleModal?.type ?? ""] ?? "Detalle")}
+            : visibleModal?.type === "formula" && visibleModal.record
+              ? "Nueva versión de fórmula de macroinsumos"
+              : (titles[visibleModal?.type ?? ""] ?? "Detalle")}
         </h2>
         <button
           className="icon-button"

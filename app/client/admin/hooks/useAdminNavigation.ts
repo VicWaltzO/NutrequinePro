@@ -26,6 +26,7 @@ export function useAdminNavigation() {
 
   let tab = canonicalHash.split("/")[1] ?? "all";
   if (route === "sites") tab = "sites";
+  const paymentHistory = view === "collections" && tab === "payments";
   useEffect(() => {
     if (legacyProducts) {
       history.replaceState(history.state, "", "#inventory/products");
@@ -49,11 +50,11 @@ export function useAdminNavigation() {
   return {
     q,
     setQ,
-    filter,
+    filter: paymentHistory ? "" : filter,
     setFilter,
     client,
     setClient,
-    site,
+    site: paymentHistory ? "" : site,
     setSite,
     from,
     setFrom,

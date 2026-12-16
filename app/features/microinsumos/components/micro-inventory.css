@@ -70,9 +70,8 @@
 }
 
 .micro-formulas {
-  margin-block: 2rem;
-  padding-block: 1.5rem;
-  border-block: 1px solid var(--border);
+  padding-block: 20px;
+  border-block-start: 1px solid var(--border);
 }
 .micro-formula-family {
   padding-block: 1.25rem;

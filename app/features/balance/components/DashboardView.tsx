@@ -68,7 +68,7 @@ export default function DashboardView({
       </section>
       <div className="section-heading">
         <h2>Inventario de producto terminado</h2>
-        <button className="text-button" onClick={() => go("inventory")}>
+        <button className="text-button" onClick={() => go("inventory", "movements")}>
           Ver movimientos <ArrowUpRight size={15} />
         </button>
       </div>
