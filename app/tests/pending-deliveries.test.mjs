@@ -78,16 +78,16 @@ test("Solo reparto explícito pendiente: una casilla por cliente y paradas por s
     ["Sur", "Norte", "Norte"],
   );
   const message = deliveryMessage(clients[0].stops);
-  assert.match(message, /ENTREGAS PENDIENTES — 2026-11-10 al 2026-11-13/);
-  assert.match(message, /Alimento especial 7\+: 14 sacos/);
-  assert.match(message, /Suplemento F: 1 frasco\n/);
-  assert.match(message, /5 sacos de Alimento especial 7\+/);
-  assert.match(message, /1 frasco de Suplemento F/);
-  assert.ok(message.includes("TELÉFONO: +51 000"));
-  assert.ok(message.includes("UBICACIÓN: Puerta 3\nGOOGLE MAPS: " + maps));
-  assert.ok(message.includes("UBICACIÓN: No registrado\nGOOGLE MAPS: No registrado"));
+  assert.match(message, /\*ENTREGAS PENDIENTES — 2026-11-10 al 2026-11-13\*/);
+  assert.match(message, /• Alimento especial 7\+: \*14 sacos\*/);
+  assert.match(message, /• Suplemento F: \*1 frasco\*/);
+  assert.match(message, /• 5 sacos de Alimento especial 7\+/);
+  assert.match(message, /• 1 frasco de Suplemento F/);
+  assert.ok(message.includes("📞 *TELÉFONO:* +51 000"));
+  assert.ok(message.includes("🏠 *UBICACIÓN:* Puerta 3\n🗺️ *MAPS:* " + maps));
+  assert.ok(message.includes("🏠 *UBICACIÓN:* No registrado\n🗺️ *MAPS:* No registrado"));
   assert.doesNotMatch(message, /Beto|Dirección fiscal|99|900|Solo recojo/);
-  assert.equal(message.match(/CLIENTE: Ana/g).length, 3);
+  assert.equal(message.match(/\*CLIENTE:\* Ana/g).length, 3);
   assert.deepEqual(state, before);
 });
 
@@ -96,9 +96,9 @@ test("Los frascos se suman por producto sin contar como sacos, incluso sin fecha
   assert.equal(loadSummary(stops), "20 sacos · 21 frascos");
   assert.equal(loadSummary([stops.at(-1)]), "20 frascos");
   const message = deliveryMessage(stops);
-  assert.match(message, /Suplemento F: 21 frascos/);
-  assert.match(message, /20 frascos de Suplemento F/);
-  assert.match(message, /ENTREGA — Sin fecha\nCLIENTE: Beto\nTELÉFONO: No registrado/);
+  assert.match(message, /• Suplemento F: \*21 frascos\*/);
+  assert.match(message, /• 20 frascos de Suplemento F/);
+  assert.ok(message.includes("📍 *NORTE · Sin fecha*\n👤 *CLIENTE:* Beto\n📞 *TELÉFONO:* No registrado"));
   assert.equal(deliveryMessage([]), "");
 });
 
@@ -106,9 +106,9 @@ test("Una parada conserva los pesos diferentes y suma el producto en el encabeza
   const state = scenario();
   state.saleItems[0].unit_weight_kg = 50000;
   const message = deliveryMessage(pendingDeliveries(state).stops);
-  assert.ok(message.includes("Alimento especial 7+: 20 sacos"));
-  assert.ok(message.includes("2 sacos de Alimento especial 7+ (50 kg c/u)"));
-  assert.ok(message.includes("3 sacos de Alimento especial 7+ (25 kg c/u)"));
+  assert.ok(message.includes("Alimento especial 7+: *20 sacos*"));
+  assert.ok(message.includes("• 2 sacos de Alimento especial 7+ (50 kg c/u)"));
+  assert.ok(message.includes("• 3 sacos de Alimento especial 7+ (25 kg c/u)"));
 });
 
 persistenceTest(
@@ -145,7 +145,7 @@ persistenceTest(
     await update(id, "DELIVERY");
     const after = await f.state();
     assert.equal(after.corrections.at(-1).new_snapshot.delivery_method, "DELIVERY");
-    assert.ok(deliveryMessage(pendingDeliveries(after).stops).includes("Puerta 3\nGOOGLE MAPS: " + maps));
+    assert.ok(deliveryMessage(pendingDeliveries(after).stops).includes("Puerta 3\n🗺️ *MAPS:* " + maps));
     assert.equal(after.sites.filter((s) => s.id === site.id).length, 1);
     for (const table of ["inventoryMovements", "payments", "productions", "saleItems", "customerSites"])
       assert.deepEqual(after[table], before[table]);

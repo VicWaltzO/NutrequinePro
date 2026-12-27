@@ -115,25 +115,27 @@ export function deliveryMessage(stops: Stop[]) {
     for (const line of stop.lines.values()) addLine(totals, line, false);
   }
   const message = [
-    `ENTREGAS PENDIENTES — ${period}`,
+    `🚚 *ENTREGAS PENDIENTES — ${period}*`,
     "",
-    "TOTALES:",
-    ...Array.from(totals.values(), (line) => `- ${line.name}: ${amount(line)}`),
+    "📦 *TOTALES*",
+    ...Array.from(totals.values(), (line) => `• ${line.name}: *${amount(line)}*`),
   ];
   for (const { customer, site, date, lines } of stops) {
     message.push(
       "",
-      `ENTREGA — ${date || "Sin fecha"}`,
-      `CLIENTE: ${customer.name}`,
-      `TELÉFONO: ${recorded(customer.phone)}`,
-      `SEDE/STUD: ${recorded(site?.name)}`,
-      "PEDIDO:",
+      "━━━━━━━━━━━━━━",
+      `📍 *${recorded(site?.name).toLocaleUpperCase("es-PE")} · ${date || "Sin fecha"}*`,
+      `👤 *CLIENTE:* ${customer.name}`,
+      `📞 *TELÉFONO:* ${recorded(customer.phone)}`,
+      "",
+      "🛒 *PEDIDO*",
       ...Array.from(lines.values(), (line) => {
         const weight = line.grams ? ` (${line.grams / 1000} kg c/u)` : "";
-        return `- ${amount(line)} de ${line.name}${weight}`;
+        return `• ${amount(line)} de ${line.name}${weight}`;
       }),
-      `UBICACIÓN: ${recorded(site?.address)}`,
-      `GOOGLE MAPS: ${recorded(site?.maps_url)}`,
+      "",
+      `🏠 *UBICACIÓN:* ${recorded(site?.address)}`,
+      `🗺️ *MAPS:* ${recorded(site?.maps_url)}`,
     );
   }
   return message.join("\n");

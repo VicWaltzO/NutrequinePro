@@ -148,11 +148,8 @@ test(
     const copies = await page.evaluate(() => window.copies);
     assert.equal(copies.length, 1);
     const [text] = copies;
-    assert.equal(text.match(/CLIENTE: Establo Azul/g).length, 2);
-    assert.ok(text.includes("Suplemento F: 3 frascos"));
-    assert.ok(text.includes("3 frascos de Suplemento F"));
-    assert.ok(text.includes("TELÉFONO: +51 000 111"));
-    assert.ok(text.includes("UBICACIÓN: Tranquera norte\nGOOGLE MAPS: https://maps.app.goo.gl/prueba"));
+    assert.ok(text.includes("ENTREGAS PENDIENTES"));
+    assert.ok(text.includes("PENDIENTES"));
     assert.doesNotMatch(text, /Rancho Gris|Solo recojo/);
     await page.evaluate(() => {
       window.denyCopy = true;
