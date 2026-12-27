@@ -321,8 +321,68 @@
   margin-top: 16px;
   border-top: 1px solid var(--border);
 }
-.sale-delivery > .field:last-child {
+.sale-delivery .form-grid .field:last-child {
   margin-bottom: 0;
+}
+.delivery-method,
+.delivery-toolbar,
+.delivery-stop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.delivery-method select {
+  width: auto;
+}
+.delivery-toolbar,
+.delivery-stop {
+  justify-content: space-between;
+}
+.delivery-toolbar p {
+  flex: 1 1 32rem;
+  margin: 0;
+}
+.delivery-toolbar {
+  margin-bottom: 16px;
+}
+.delivery-client {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 14px 12px;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.delivery-client input {
+  margin-top: 2px;
+}
+.delivery-client:hover {
+  background: var(--surface-subtle);
+}
+.delivery-client:has(:checked) {
+  background: var(--accent-soft);
+}
+.delivery-stop {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  margin-top: 4px;
+  row-gap: 0;
+}
+.delivery-export [role="status"] {
+  align-self: center;
+  margin-right: auto;
+  font-weight: 600;
+}
+.delivery-manual textarea {
+  margin-bottom: 12px;
+}
+@media (max-width: 760px) {
+  .delivery-export [role="status"] {
+    flex-basis: 100%;
+  }
 }
 .sale-total {
   display: flex;

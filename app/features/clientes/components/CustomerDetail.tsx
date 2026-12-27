@@ -14,6 +14,7 @@ import { money, Input, Select, SortableTable, label, stamp } from "@/shared/ui";
 import { Tabs } from "@/shared/ui/Tabs";
 import { SubtabContent } from "@/shared/ui/SubtabContent";
 import { CustomerSites } from "./CustomerSites";
+import { isPendingDelivery } from "@/features/ventas/domain/delivery-method.mjs";
 
 const sections: [string, string][] = [
   ["all", "Resumen"],
@@ -53,6 +54,17 @@ export function CustomerDetail({
   const inRange = (date: string) =>
     (!from || businessDate(date) >= from) && (!to || businessDate(date) <= to);
   const allSales = state.sales.filter((sale) => sale.customer_id === id);
+  const linked = new Set(
+    state.customerSites
+      .filter((link) => link.customer_id === id && link.is_active)
+      .map((link) => link.site_id),
+  );
+  const pending = new Set(
+    allSales
+      .filter((sale) => isPendingDelivery(sale) && sale.delivery_method !== "PICKUP")
+      .map((sale) => sale.site_id),
+  );
+  const destinations = state.sites.filter((site) => linked.has(site.id) || pending.has(site.id));
   const periodSales = allSales
     .filter((sale) => inRange(sale.sale_date))
     .sort((a, b) => b.sale_date.localeCompare(a.sale_date));
@@ -202,7 +214,7 @@ export function CustomerDetail({
                 ["Identificación", customer.tax_id],
                 ["Contacto", customer.contact_name],
                 ["Teléfono", customer.phone],
-                ["Dirección", customer.address],
+                ["Dirección del cliente", customer.address],
                 ["Notas", customer.notes],
               ]
                 .filter(([, value]) => value)
@@ -216,6 +228,32 @@ export function CustomerDetail({
             {![customer.tax_id, customer.contact_name, customer.phone, customer.address, customer.notes].some(
               Boolean,
             ) && <p>Sin datos de contacto registrados.</p>}
+            <h3>Ubicaciones de entrega</h3>
+            {destinations.length ? (
+              <ul className="customer-site-list">
+                {destinations.map((site) => (
+                  <li key={site.id}>
+                    <div className="customer-destination">
+                      <strong>{site.name}</strong>
+                      {!linked.has(site.id) && <small>Destino de venta sin vínculo permanente</small>}
+                      <div>Ubicación: {site.address || "No registrado"}</div>
+                      <div>Google Maps: {site.maps_url || "No registrado"}</div>
+                    </div>
+                    {write && (
+                      <button
+                        type="button"
+                        onClick={() => open("site", site)}
+                        aria-label={`Editar ubicación de ${site.name}`}
+                      >
+                        Editar ubicación
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted">Agregue una sede en Sedes para registrar la ubicación de entrega.</p>
+            )}
             <h3>Actividad del periodo seleccionado</h3>
             <p>
               Ventas efectivas: <strong>{money(periodSold)}</strong> · Cobros recibidos vigentes:{" "}

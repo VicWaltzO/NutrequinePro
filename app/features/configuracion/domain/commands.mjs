@@ -39,6 +39,10 @@ export function customerSave(context) {
       "Las coincidencias de clientes cambiaron o no se revisaron. Revise los candidatos y confirme de nuevo.",
     );
   }
+  if (table === "sites") {
+    if (payload.address !== undefined) v.address = payload.address.trim();
+    if (payload.maps_url !== undefined) v.maps_url = payload.maps_url.trim();
+  }
   if (table === "products") {
     requireValue(
       old || payload.unit_weight_grams !== undefined || payload.standard_bag_weight_kg !== undefined,

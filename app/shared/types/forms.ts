@@ -26,6 +26,7 @@ export interface SaleFields extends PaymentFieldsValue {
   id?: string;
   sale_date: string;
   delivery_date: string;
+  delivery_method?: "DELIVERY" | "PICKUP";
   delivery_date_manual_override: boolean;
   customer_id: string;
   site_id: string;
@@ -85,6 +86,7 @@ export interface SimpleFields {
   contact_name?: string;
   phone?: string;
   address?: string;
+  maps_url?: string;
   notes?: string;
   confirm_duplicate?: boolean;
   duplicate_review?: string;

@@ -1,6 +1,8 @@
 import { saleCommercialCost, costMoney } from "@/features/inventario/domain/commercial-cost.mjs";
 import { saleSummary, deliveryAvailability } from "@/lib/domain-preview.mjs";
+import { useState } from "react";
 import { SortableTable, Metrics, Badge, History, money, weight, find, stamp, label } from "@/shared/ui";
+import { deliveryMethodName, deliveryMethods, isPendingDelivery } from "../domain/delivery-method.mjs";
 import type { DetailProps } from "@/shared/types/details";
 import DownloadPdfButton from "@/features/documentos/components/DownloadPdfButton.tsx";
 import { unitLabels } from "@/shared/domain/presentation.mjs";
@@ -9,6 +11,7 @@ export default function SaleDetail({ s: state, actor, id, open, run }: DetailPro
   const admin = actor.role === "ADMIN";
   const write = actor.role !== "VIEWER";
   const sale = find(state, "sales", id);
+  const [method, setMethod] = useState("");
   if (!sale) return null;
   const a = saleSummary(state, sale);
   const economic = saleCommercialCost(state, id);
@@ -42,6 +45,38 @@ export default function SaleDetail({ s: state, actor, id, open, run }: DetailPro
         <div>
           <dt>Fecha de entrega</dt>
           <dd>{sale.delivery_date ?? `${sale.sale_date} (sin fecha propia registrada)`}</dd>
+        </div>
+        <div>
+          <dt id="delivery-method-label">Modalidad de entrega</dt>
+          {admin && isPendingDelivery(sale) ? (
+            <dd className="delivery-method">
+              <select
+                aria-labelledby="delivery-method-label"
+                value={method || sale.delivery_method || ""}
+                onChange={(event) => setMethod(event.target.value)}
+              >
+                {!sale.delivery_method && <option value="">Por clasificar</option>}
+                {deliveryMethods.map(({ id, name }) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+              {method && method !== sale.delivery_method && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (await run("SALE_DELIVERY_METHOD_UPDATE", { id, delivery_method: method }))
+                      setMethod("");
+                  }}
+                >
+                  Guardar modalidad
+                </button>
+              )}
+            </dd>
+          ) : (
+            <dd>{deliveryMethodName(sale.delivery_method)}</dd>
+          )}
         </div>
       </dl>
       <Metrics

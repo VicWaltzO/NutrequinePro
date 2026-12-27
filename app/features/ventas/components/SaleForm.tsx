@@ -3,6 +3,7 @@ import { orderNominal } from "@/shared/lib/nominal-order.mjs";
 import CustomerNameWarning from "@/features/clientes/components/CustomerNameWarning";
 import { UserRound, CreditCard, Plus, X } from "lucide-react";
 import { useSaleFormState } from "../hooks/useSaleFormState";
+import { deliveryMethods } from "../domain/delivery-method.mjs";
 import { unitLabels } from "@/shared/domain/presentation.mjs";
 import { SaleLineEditor } from "./SaleLineEditor";
 import { stock } from "@/lib/domain-preview.mjs";
@@ -69,6 +70,7 @@ export function SaleForm({ s: state, record, kind, submit, close, busy }: FormPr
         if (!hasProducts || (!edit && values.site_link_mode === "LINK" && !values.confirm_site_link)) return;
         await submit(edit ? "SALE_CORRECT" : "SALE_SAVE", {
           ...values,
+          delivery_method: edit ? undefined : values.delivery_method || undefined,
           ...(!edit && (kind === "draft" || !siteContext.needsChoice)
             ? { site_link_mode: "ONE_TIME", confirm_site_link: false }
             : {}),
@@ -329,22 +331,34 @@ export function SaleForm({ s: state, record, kind, submit, close, busy }: FormPr
               )}
             </section>
             <section className="sale-delivery" aria-label="Entrega de productos">
-              <Select
-                label="Entrega"
-                required
-                empty={false}
-                value={values.mode}
-                onChange={(value) => set("mode", value)}
-                options={[
-                  { id: "immediate", name: "Entregar ahora" },
-                  { id: "future", name: "Venta futura · pendiente" },
-                  { id: "planned", name: "Venta futura + lote a producir" },
-                ]}
-              />
+              <div className="form-grid">
+                <Select
+                  label="Modalidad de entrega"
+                  empty={record?.delivery_method ? false : "Por clasificar"}
+                  value={values.delivery_method}
+                  onChange={(value) => set("delivery_method", value)}
+                  options={deliveryMethods}
+                />
+                <Select
+                  label="Entrega"
+                  required
+                  empty={false}
+                  value={values.mode}
+                  onChange={(value) => set("mode", value)}
+                  options={[
+                    { id: "immediate", name: "Entregar ahora" },
+                    { id: "future", name: "Venta futura · pendiente" },
+                    { id: "planned", name: "Venta futura + lote a producir" },
+                  ]}
+                />
+              </div>
               <p className="sale-section-help">
                 {values.mode === "immediate"
                   ? "Al confirmar, se registrará la entrega de los productos."
                   : "La venta quedará pendiente hasta registrar su entrega. El pago no la entrega."}
+                {values.mode !== "immediate" &&
+                  !values.delivery_method &&
+                  " Elija Reparto para incluirla en el detalle del repartidor."}
               </p>
             </section>
             {values.mode !== "immediate" && (

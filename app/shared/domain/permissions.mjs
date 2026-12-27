@@ -33,6 +33,7 @@ export const COMMAND_ROLES = Object.freeze({
   MICRO_CORRECT: Object.freeze(["ADMIN"]),
   SALE_COVERAGE_ADOPT: Object.freeze(["ADMIN"]),
   SALE_DELIVERY_DATE_UPDATE: Object.freeze(["ADMIN"]),
+  SALE_DELIVERY_METHOD_UPDATE: Object.freeze(["ADMIN"]),
   CUSTOMER_SAVE: Object.freeze(["ADMIN", "OPERATOR"]),
   CUSTOMER_SITES_SAVE: Object.freeze(["ADMIN", "OPERATOR"]),
   SITE_SAVE: Object.freeze(["ADMIN", "OPERATOR"]),

@@ -364,7 +364,7 @@ for (const row of inventory)
       );
   });
 
-test("inventario histórico 64 y barrido AST: 31 selectores previos y 2 estados de micros", () => {
+test("inventario histórico de 64 contextos y barrido AST de selectores, incluidas las modalidades de entrega", () => {
   assert.equal(inventory.length, 64);
   assert.equal(new Set(inventory.map((r) => r.ID_selector)).size, 64);
   assert.equal(
@@ -432,6 +432,13 @@ test("inventario histórico 64 y barrido AST: 31 selectores previos y 2 estados 
   const commercialCosts = "features/inventario/components/CommercialCosts.tsx";
   assert.equal(actual.get(commercialCosts), 3);
   actual.delete(commercialCosts);
+  // Delivery methods are fixed choices, available at entry and on pending sales.
+  const saleForm = "features/ventas/components/SaleForm.tsx";
+  const saleDetail = "features/ventas/components/SaleDetail.tsx";
+  assert.equal(actual.get(saleForm), 5);
+  assert.equal(actual.get(saleDetail), 1);
+  actual.set(saleForm, actual.get(saleForm) - 1);
+  actual.delete(saleDetail);
   assert.equal(
     [...actual.values()].reduce((a, b) => a + b, 0),
     31,

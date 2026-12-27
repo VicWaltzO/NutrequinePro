@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { Copy, Plus } from "lucide-react";
 import type { OpenModal } from "@/lib/domain-types";
 import { nav } from "./navigation";
 export default function PageHeading({
@@ -41,6 +41,12 @@ export default function PageHeading({
         </p>
       </div>
       <div className="heading-actions">
+        {view === "sales" && (
+          <button type="button" onClick={() => open("delivery-export")}>
+            <Copy size={17} aria-hidden="true" />
+            Copiar detalle de entregas
+          </button>
+        )}
         {view === "dashboard" && write && (
           <>
             <button onClick={() => open("production")}>Registrar producción</button>

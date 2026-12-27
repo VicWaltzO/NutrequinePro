@@ -38,6 +38,7 @@ import {
 } from "../features/produccion/domain/commands.mjs";
 import {
   saleSave,
+  saleDeliveryMethodUpdate,
   saleDeliver,
   saleCorrect,
   saleCancel,
@@ -92,6 +93,7 @@ const handlers = {
   MICRO_CORRECT: microCorrect,
   SALE_COVERAGE_ADOPT: saleCoverageAdopt,
   SALE_DELIVERY_DATE_UPDATE: saleDeliveryDateUpdate,
+  SALE_DELIVERY_METHOD_UPDATE: saleDeliveryMethodUpdate,
   CUSTOMER_SAVE: customerSave,
   CUSTOMER_SITES_SAVE: customerSitesSave,
   SITE_SAVE: customerSave,

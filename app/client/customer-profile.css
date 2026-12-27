@@ -101,6 +101,13 @@
   padding-block: 12px;
   border-bottom: 1px solid var(--border);
 }
+.customer-destination {
+  flex: 1 1 300px;
+}
+.customer-destination small {
+  display: block;
+}
+.customer-destination,
 .customer-site-list span {
   overflow-wrap: anywhere;
   min-width: 0;

@@ -10,11 +10,15 @@ export interface User extends Entity {
   role: "ADMIN" | "OPERATOR" | "VIEWER";
   is_active: boolean;
 }
-export interface Site extends Entity {
+interface NamedEntity extends Entity {
   name: string;
   is_active: boolean;
 }
-export interface Customer extends Site {
+export interface Site extends NamedEntity {
+  address?: string;
+  maps_url?: string;
+}
+export interface Customer extends NamedEntity {
   code?: string;
   tax_id?: string;
   contact_name?: string;
@@ -37,7 +41,7 @@ export interface PresentationSnapshot {
   unit_weight_grams_snapshot?: number;
   weight_policy_snapshot?: WeightPolicy;
 }
-export interface Product extends Site {
+export interface Product extends NamedEntity {
   category: string;
   default_sale_price: number | null;
   presentation_unit?: PresentationUnit;
@@ -50,10 +54,10 @@ export interface Product extends Site {
   is_sellable: boolean;
   image: string | null;
 }
-export interface Ingredient extends Site {
+export interface Ingredient extends NamedEntity {
   current_price_per_kg: number;
 }
-export interface MicroIngredient extends Site {
+export interface MicroIngredient extends NamedEntity {
   operational_id: number;
   unit: "KG";
   known_price_per_kg: number | null;
@@ -196,6 +200,7 @@ export interface Sale extends Operation {
   site_id: string;
   sale_date: string;
   delivery_date?: string;
+  delivery_method?: "DELIVERY" | "PICKUP";
   delivery_date_manual_override?: boolean;
   payment_condition: string;
   commercial_status: string;
@@ -622,7 +627,7 @@ export interface ProductionInput {
 }
 /** A modal can initially carry just an ID; it is resolved against the current state. */
 export type EditorRecord = Omit<
-  Partial<Customer & Product & Ingredient & Sale & Production & Payment & Formula & Expense & User>,
+  Partial<Customer & Site & Product & Ingredient & Sale & Production & Payment & Formula & Expense & User>,
   "site_id" | "sale_id" | "ingredient_id"
 > & {
   id?: string;

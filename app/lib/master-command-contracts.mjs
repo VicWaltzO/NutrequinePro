@@ -17,7 +17,7 @@ const contracts = {
     "deleted_by",
   ],
   CUSTOMER_SITES_SAVE: ["id", ...siteFields],
-  SITE_SAVE: [...common, ...immutable],
+  SITE_SAVE: [...common, "address", "maps_url", ...immutable],
   PRODUCT_SAVE: [
     ...common,
     "category",
@@ -170,6 +170,17 @@ export function validateMasterCommand(state, type, payload) {
     if (payload.confirm_duplicate !== undefined) boolean(payload.confirm_duplicate, "confirm_duplicate");
   }
   if (["CUSTOMER_SAVE", "CUSTOMER_SITES_SAVE"].includes(type)) sites(state, payload);
+  if (type === "SITE_SAVE") {
+    if (payload.address !== undefined) string(payload.address, "Dirección de entrega");
+    if (payload.maps_url !== undefined) {
+      string(payload.maps_url, "Google Maps", { max: 8192 });
+      const url = payload.maps_url.trim();
+      requireValue(
+        !url || (/^https?:\/\/\S+$/i.test(url) && URL.canParse(url)),
+        "Ingrese un enlace de Google Maps válido que comience por https:// o http://.",
+      );
+    }
+  }
   if (type === "INGREDIENT_SAVE") decimal(payload.current_price_per_kg, "current_price_per_kg");
   if (type === "PRODUCT_SAVE") {
     if (payload.category !== undefined) string(payload.category, "category", { required: true });

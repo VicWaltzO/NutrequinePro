@@ -110,11 +110,20 @@ export default function SimpleForm({ s: state, record, kind, submit, close, busy
             input("name", "Nombre")
           )}
           {kind === "customer" && <CustomerFields s={state} v={v} set={set} input={input} />}
+          {kind === "site" && (
+            <>
+              {input("address", "Dirección o referencia de entrega", "text", false)}
+              {input("maps_url", "Enlace de Google Maps", "url", false)}
+            </>
+          )}
           {kind === "product" && <ProductFields v={v} set={set} input={input} />}
           {kind === "ingredient" && <IngredientFields input={input} />}
           {kind === "user" && <UserFields v={v} set={set} input={input} />}
           <Check label="Activo" value={v.is_active} onChange={(x) => set("is_active", x)} />
         </div>
+      )}
+      {kind === "site" && record && (
+        <p className="muted">La ubicación se actualiza para todos los clientes que usan esta sede.</p>
       )}
       {kind === "expense" && <ExpenseFields s={state} v={v} set={set} input={input} />}
       {kind === "adjust" && <InventoryAdjustmentFields s={state} v={v} set={set} input={input} />}

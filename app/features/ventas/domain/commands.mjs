@@ -3,6 +3,7 @@ import { saleCorrectionSnapshot, saleSummary } from "./summary.mjs";
 import { stock } from "../../inventario/domain/stock.mjs";
 import { isNucleusProduct, presentationSnapshot } from "../../../shared/domain/presentation.mjs";
 import { savedDeliveryFields } from "./delivery-date.mjs";
+import { isPendingDelivery, validateDeliveryMethod } from "./delivery-method.mjs";
 import { coverSale, releaseCoverage } from "./coverage.mjs";
 import { correctReservedSale } from "./correct-coverage.mjs";
 import { validateSaleSiteLink, linkConfirmedSaleSite } from "./site-link.mjs";
@@ -39,6 +40,10 @@ export function saleSave(context) {
   requireValue(sale.commercial_status === "DRAFT", "Use rectificación para ventas confirmadas.");
   const saleDate = date(payload.sale_date);
   const delivery = savedDeliveryFields(payload, saleDate, sale);
+  if (payload.delivery_method !== undefined) {
+    validateDeliveryMethod(payload.delivery_method);
+    sale.delivery_method = payload.delivery_method;
+  }
   const rows = saleItems(sale.id, payload.items);
   state.saleItems.filter((x) => x.sale_id === sale.id).forEach((x) => (x.is_current = false));
   const savedRows = rows.map((x) => add("saleItems", x));
@@ -118,14 +123,26 @@ export function saleSave(context) {
   result = sale.id;
   return result;
 }
+export function saleDeliveryMethodUpdate({ s: state, p: payload, correction, clock }) {
+  requireValue(
+    Object.keys(payload).every((key) => ["id", "delivery_method"].includes(key)),
+    "Solo puede cambiar la modalidad de entrega.",
+  );
+  const sale = pick(state, "sales", payload.id);
+  requireValue(isPendingDelivery(sale), "Solo se clasifican pedidos confirmados pendientes.");
+  validateDeliveryMethod(payload.delivery_method);
+  const before = { delivery_method: sale.delivery_method ?? null };
+  const after = { delivery_method: payload.delivery_method };
+  requireValue(before.delivery_method !== after.delivery_method, "La modalidad ya está registrada.");
+  Object.assign(sale, after, { updated_at: clock });
+  correction("SALE", sale.id, before, after, "Cambio de modalidad de entrega");
+  return sale.id;
+}
 export function saleDeliver(context) {
   const { s: state, p: payload, actor, clock, assertStock, outputSale } = context;
   let result = null;
   const sale = pick(state, "sales", payload.id);
-  requireValue(
-    ["CONFIRMED", "RECTIFIED"].includes(sale.commercial_status) && sale.fulfillment_status === "PENDING",
-    "Esta venta no puede entregarse.",
-  );
+  requireValue(isPendingDelivery(sale), "Esta venta no puede entregarse.");
   const rows = saleSummary(state, sale).items;
   if (sale.coverage_version === 1) {
     requireValue(

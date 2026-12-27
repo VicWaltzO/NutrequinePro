@@ -1,5 +1,6 @@
 import type { AppState, Sale, OpenModal } from "@/lib/domain-types";
 import { saleSummary } from "@/lib/domain-preview.mjs";
+import { deliveryMethodName, isPendingDelivery } from "../domain/delivery-method.mjs";
 import { label, Badge, SortableTable, Empty, money, find } from "@/shared/ui";
 
 export default function SaleTable({
@@ -60,6 +61,9 @@ export default function SaleTable({
             </td>
             <td>
               <Badge value={x.fulfillment_status} />
+              {context.startsWith("sales:") && isPendingDelivery(x) && (
+                <small>{deliveryMethodName(x.delivery_method)}</small>
+              )}
             </td>
           </tr>
         );

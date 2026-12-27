@@ -6,6 +6,7 @@ import { recordId } from "@/lib/domain-types";
 import type { AppState, User, Sale, OpenModal, Submit } from "@/lib/domain-types";
 import { SaleDeliveryDateForm } from "@/features/ventas/components/SaleDeliveryDateForm";
 import { SaleForm } from "@/features/ventas/components/SaleForm";
+import { DeliveryExport } from "@/features/ventas/components/DeliveryExport";
 import { PaymentForm } from "@/features/cobranza/components/PaymentForm";
 import { ReturnForm } from "@/features/ventas/components/ReturnForm";
 import type { FormProps } from "@/shared/types/forms";
@@ -67,6 +68,7 @@ export default function ModalContent({
     );
   if (modal.type === "sale-delivery-date") return <SaleDeliveryDateForm {...props} />;
   if (modal.type === "sale") return <SaleForm {...props} />;
+  if (modal.type === "delivery-export") return <DeliveryExport state={state} close={close} />;
   if (modal.type === "production") return <ProductionForm {...props} />;
   if (modal.type === "credit") return <PaymentForm {...props} record={modal.record} kind="credit" />;
   if (modal.type === "payment") return <PaymentForm {...props} />;

@@ -10,8 +10,8 @@ export default function CustomerFields({
     <>
       {input("tax_id", "RUC / identificación", "text", false)}
       {input("contact_name", "Contacto", "text", false)}
-      {input("phone", "Teléfono", "text", false)}
-      {input("address", "Dirección", "text", false)}
+      {input("phone", "Teléfono", "tel", false)}
+      {input("address", "Dirección del cliente", "text", false)}
       {input("notes", "Notas", "text", false)}
       <CustomerSiteFields
         state={state}

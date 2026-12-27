@@ -5,6 +5,7 @@ export const titles: Record<string, string> = {
   journey: "Nueva orden de jornada",
   "journey-link": "Vincular núcleos confirmados",
   sale: "Nueva venta",
+  "delivery-export": "Copiar detalle de entregas",
   "sale-delivery-date": "Cambiar fecha de entrega",
   production: "Registrar producción",
   payment: "Registrar pago",
