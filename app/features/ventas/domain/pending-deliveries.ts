@@ -1,10 +1,10 @@
 import type { AppState, Customer, Site, PresentationUnit, SaleItem } from "../../../shared/types/domain";
 import { unitLabels } from "../../../shared/domain/presentation.mjs";
+import { productIdentity } from "../../../shared/domain/product-identity.mjs";
 import { isPendingDelivery } from "./delivery-method.mjs";
 
 type LoadLine = {
-  productId: string;
-  name: string;
+  color: string;
   presentation_unit_snapshot: PresentationUnit;
   grams: number;
   quantity: number;
@@ -20,9 +20,11 @@ type Stop = {
 
 const missing = "No registrado";
 const recorded = (value?: string) => value?.trim() || missing;
+const colorLabel = (value: string) => value.charAt(0).toLocaleUpperCase("es-PE") + value.slice(1);
+const deliveryColor = (value?: string) => (value === "rosa" ? "rosado" : value || "Color no registrado");
 
 function addLine(lines: Map<string, LoadLine>, line: LoadLine, splitWeight: boolean) {
-  const key = JSON.stringify([line.productId, line.presentation_unit_snapshot, splitWeight && line.grams]);
+  const key = JSON.stringify([line.color, line.presentation_unit_snapshot, splitWeight && line.grams]);
   const existing = lines.get(key);
   if (existing) existing.quantity += line.quantity;
   else lines.set(key, { ...line });
@@ -31,7 +33,9 @@ function addLine(lines: Map<string, LoadLine>, line: LoadLine, splitWeight: bool
 export function pendingDeliveries(state: AppState) {
   const customers = new Map(state.customers.map((row) => [row.id, row]));
   const sites = new Map(state.sites.map((row) => [row.id, row]));
-  const products = new Map(state.products.map((row) => [row.id, row.name]));
+  const products = new Map(
+    state.products.map((row) => [row.id, deliveryColor(productIdentity(row.name)?.color)]),
+  );
   const items = new Map<string, SaleItem[]>();
   for (const item of state.saleItems) {
     if (item.is_current === false) continue;
@@ -66,8 +70,7 @@ export function pendingDeliveries(state: AppState) {
       addLine(
         stop.lines,
         {
-          productId: row.product_id,
-          name: products.get(row.product_id) ?? row.product_id,
+          color: products.get(row.product_id) ?? "Color no registrado",
           presentation_unit_snapshot: unit,
           grams: row.unit_weight_kg,
           quantity: row.quantity,
@@ -118,20 +121,20 @@ export function deliveryMessage(stops: Stop[]) {
     `🚚 *ENTREGAS PENDIENTES — ${period}*`,
     "",
     "📦 *TOTALES*",
-    ...Array.from(totals.values(), (line) => `• ${line.name}: *${amount(line)}*`),
+    ...Array.from(totals.values(), (line) => `• ${colorLabel(line.color)}: *${amount(line)}*`),
   ];
   for (const { customer, site, date, lines } of stops) {
     message.push(
       "",
       "━━━━━━━━━━━━━━",
-      `📍 *${recorded(site?.name).toLocaleUpperCase("es-PE")} · ${date || "Sin fecha"}*`,
       `👤 *CLIENTE:* ${customer.name}`,
+      `📍 *SEDE:* ${recorded(site?.name)} · ${date || "Sin fecha"}`,
       `📞 *TELÉFONO:* ${recorded(customer.phone)}`,
       "",
       "🛒 *PEDIDO*",
       ...Array.from(lines.values(), (line) => {
         const weight = line.grams ? ` (${line.grams / 1000} kg c/u)` : "";
-        return `• ${amount(line)} de ${line.name}${weight}`;
+        return `• ${amount(line)} · color ${line.color}${weight}`;
       }),
       "",
       `🏠 *UBICACIÓN:* ${recorded(site?.address)}`,

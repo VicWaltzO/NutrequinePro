@@ -21,8 +21,8 @@ function scenario() {
       { id: "s", name: "Sur" },
     ],
     products: [
-      { id: "p", name: "Alimento especial 7+" },
-      { id: "f", name: "Suplemento F" },
+      { id: "p", name: "Potripregnant" },
+      { id: "f", name: "Hi-Performance" },
     ],
     sales: [],
     saleItems: [],
@@ -79,40 +79,52 @@ test("Solo reparto explícito pendiente: una casilla por cliente y paradas por s
   );
   const message = deliveryMessage(clients[0].stops);
   assert.match(message, /\*ENTREGAS PENDIENTES — 2026-11-10 al 2026-11-13\*/);
-  assert.match(message, /• Alimento especial 7\+: \*14 sacos\*/);
-  assert.match(message, /• Suplemento F: \*1 frasco\*/);
-  assert.match(message, /• 5 sacos de Alimento especial 7\+/);
-  assert.match(message, /• 1 frasco de Suplemento F/);
+  assert.match(message, /• Rosado: \*14 sacos\*/);
+  assert.match(message, /• Verde: \*1 frasco\*/);
+  assert.match(message, /• 5 sacos · color rosado/);
+  assert.match(message, /• 1 frasco · color verde/);
   assert.ok(message.includes("📞 *TELÉFONO:* +51 000"));
   assert.ok(message.includes("🏠 *UBICACIÓN:* Puerta 3\n🗺️ *MAPS:* " + maps));
   assert.ok(message.includes("🏠 *UBICACIÓN:* No registrado\n🗺️ *MAPS:* No registrado"));
   assert.doesNotMatch(message, /Beto|Dirección fiscal|99|900|Solo recojo/);
   assert.equal(message.match(/\*CLIENTE:\* Ana/g).length, 3);
+  assert.ok(message.indexOf("*CLIENTE:* Ana") < message.indexOf("*SEDE:* Sur"));
+  assert.doesNotMatch(message, /Potripregnant|Hi-Performance/);
   assert.deepEqual(state, before);
 });
 
-test("Los frascos se suman por producto sin contar como sacos, incluso sin fecha o sin sacos", () => {
+test("Los productos sin correspondencia de color no exponen su nombre comercial", () => {
+  const state = scenario();
+  state.products[0].name = "Alimento sin color asignado";
+  const message = deliveryMessage(pendingDeliveries(state).stops);
+  assert.match(message, /Color no registrado: \*20 sacos\*/);
+  assert.doesNotMatch(message, /Alimento sin color asignado/);
+});
+
+test("Los frascos se suman por color sin contar como sacos, incluso sin fecha o sin sacos", () => {
   const { stops } = pendingDeliveries(scenario());
   assert.equal(loadSummary(stops), "20 sacos · 21 frascos");
   assert.equal(loadSummary([stops.at(-1)]), "20 frascos");
   const message = deliveryMessage(stops);
-  assert.match(message, /• Suplemento F: \*21 frascos\*/);
-  assert.match(message, /• 20 frascos de Suplemento F/);
-  assert.ok(message.includes("📍 *NORTE · Sin fecha*\n👤 *CLIENTE:* Beto\n📞 *TELÉFONO:* No registrado"));
+  assert.match(message, /• Verde: \*21 frascos\*/);
+  assert.match(message, /• 20 frascos · color verde/);
+  assert.ok(
+    message.includes("👤 *CLIENTE:* Beto\n📍 *SEDE:* Norte · Sin fecha\n📞 *TELÉFONO:* No registrado"),
+  );
   assert.equal(deliveryMessage([]), "");
 });
 
-test("Una parada conserva los pesos diferentes y suma el producto en el encabezado", () => {
+test("Una parada conserva los pesos diferentes y suma el color en el encabezado", () => {
   const state = scenario();
   state.saleItems[0].unit_weight_kg = 50000;
   const message = deliveryMessage(pendingDeliveries(state).stops);
-  assert.ok(message.includes("Alimento especial 7+: *20 sacos*"));
-  assert.ok(message.includes("• 2 sacos de Alimento especial 7+ (50 kg c/u)"));
-  assert.ok(message.includes("• 3 sacos de Alimento especial 7+ (25 kg c/u)"));
+  assert.ok(message.includes("Rosado: *20 sacos*"));
+  assert.ok(message.includes("• 2 sacos · color rosado (50 kg c/u)"));
+  assert.ok(message.includes("• 3 sacos · color rosado (25 kg c/u)"));
 });
 
 persistenceTest(
-  "Sedes y modalidad persisten sin duplicados, cambios comerciales ni clasificación implícita",
+  "Sedes persisten y las ventas nuevas parten en reparto sin alterar operaciones relacionadas",
   async (t) => {
     const f = await regressionFixture(t);
     const site = { id: "site-1", name: "Sede de prueba" };
@@ -129,6 +141,7 @@ persistenceTest(
       /Modalidad/,
     );
     const id = await f.run("SALE_SAVE", salePayload(f.customer));
+    assert.equal((await f.state()).sales.find((row) => row.id === id).delivery_method, "DELIVERY");
     const draft = await f.run(
       "SALE_SAVE",
       salePayload(f.customer, { confirm: false, delivery_method: "PICKUP" }),
@@ -140,17 +153,18 @@ persistenceTest(
     await rejectsWithoutChange(f, () => update(id, "UNKNOWN"), /Modalidad/);
     await f.run("SALE_SAVE", salePayload(f.customer, { id: draft }));
     const before = await f.state();
-    assert.equal(pendingDeliveries(before).clients.length, 0);
+    assert.equal(pendingDeliveries(before).clients.length, 1);
     assert.equal(before.sales.find((row) => row.id === draft).delivery_method, "PICKUP");
-    await update(id, "DELIVERY");
+    await update(id, "PICKUP");
     const after = await f.state();
-    assert.equal(after.corrections.at(-1).new_snapshot.delivery_method, "DELIVERY");
-    assert.ok(deliveryMessage(pendingDeliveries(after).stops).includes("Puerta 3\n🗺️ *MAPS:* " + maps));
+    assert.equal(after.corrections.at(-1).new_snapshot.delivery_method, "PICKUP");
+    assert.equal(pendingDeliveries(after).clients.length, 0);
+    assert.ok(deliveryMessage(pendingDeliveries(before).stops).includes("Puerta 3\n🗺️ *MAPS:* " + maps));
     assert.equal(after.sites.filter((s) => s.id === site.id).length, 1);
     for (const table of ["inventoryMovements", "payments", "productions", "saleItems", "customerSites"])
       assert.deepEqual(after[table], before[table]);
-    await update(id, "PICKUP");
-    assert.equal(pendingDeliveries(await f.state()).clients.length, 0);
+    await update(id, "DELIVERY");
+    assert.equal(pendingDeliveries(await f.state()).clients.length, 1);
     await f.run("SALE_CANCEL", { id, reason: "Prueba de anulación" });
     await rejectsWithoutChange(f, () => update(id, "DELIVERY"), /pendientes/);
   },

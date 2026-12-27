@@ -36,7 +36,11 @@ export function saleSave(context) {
   );
   const sale = payload.id
     ? pick(state, "sales", payload.id)
-    : add("sales", { code: code("sales", "V"), commercial_status: "DRAFT" });
+    : add("sales", {
+        code: code("sales", "V"),
+        commercial_status: "DRAFT",
+        delivery_method: payload.delivery_method ?? "DELIVERY",
+      });
   requireValue(sale.commercial_status === "DRAFT", "Use rectificación para ventas confirmadas.");
   const saleDate = date(payload.sale_date);
   const delivery = savedDeliveryFields(payload, saleDate, sale);

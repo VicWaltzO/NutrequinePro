@@ -72,6 +72,7 @@ test(
       default_sale_price: "12",
     });
     const legacy = await run("SALE_SAVE", salePayload(first));
+    assert.equal((await state()).sales.find((row) => row.id === legacy).delivery_method, "DELIVERY");
     await run(
       "SALE_SAVE",
       salePayload(first, {
@@ -83,7 +84,6 @@ test(
     await run("SALE_SAVE", salePayload(second, { delivery_method: "DELIVERY" }));
     await run("SALE_SAVE", salePayload(first, { delivery_method: "PICKUP", site_id: "site-3" }));
     const before = await state();
-    const code = before.sales.find((row) => row.id === legacy).code;
     const site = before.sites.find((row) => row.id === "site-1").name;
     await page.reload();
     await button("Clientes").click();
@@ -101,6 +101,7 @@ test(
     await expect(dialog).not.toBeVisible();
     await button("Ventas").click();
     await button("Nueva venta").click();
+    await expect(dialog.getByLabel("Modalidad de entrega")).toHaveValue("DELIVERY");
     await dialog.getByLabel("Cliente", { exact: true }).selectOption(pickup);
     await dialog.getByLabel("Sede destino", { exact: true }).selectOption("site-1");
     await button("Agregar Potripregnant", dialog).click();
@@ -113,13 +114,7 @@ test(
     await close();
     assert.equal((await state()).sales.find((row) => row.customer_id === pickup).delivery_method, "PICKUP");
     await action.click();
-    await expect(dialog).toContainText("Queda 1 pedido por clasificar");
-    await close();
-    await button(code).click();
-    await dialog.getByLabel("Modalidad de entrega").selectOption("DELIVERY");
-    await button("Guardar modalidad", dialog).click();
-    await expect(button("Guardar modalidad", dialog)).toHaveCount(0);
-    await close();
+    await expect(dialog).not.toContainText("pedido por clasificar");
     await page.reload();
     const classified = await state();
     await action.click();
@@ -150,6 +145,10 @@ test(
     const [text] = copies;
     assert.ok(text.includes("ENTREGAS PENDIENTES"));
     assert.ok(text.includes("PENDIENTES"));
+    assert.match(text, /Rosado/);
+    assert.match(text, /color rosado/);
+    assert.doesNotMatch(text, /Potripregnant/);
+    assert.ok(text.indexOf("*CLIENTE:*") < text.indexOf("*SEDE:*"));
     assert.doesNotMatch(text, /Rancho Gris|Solo recojo/);
     await page.evaluate(() => {
       window.denyCopy = true;

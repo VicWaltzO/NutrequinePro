@@ -15,7 +15,7 @@ export function useSaleFormState({ s: state, record, kind }: Pick<FormProps, "s"
   const edit = kind === "correct";
   const [values, setValues] = useState<SaleFields>({
     ...initialSaleDates(record, day()),
-    delivery_method: record?.delivery_method,
+    delivery_method: record ? record.delivery_method : "DELIVERY",
     customer_id: record?.customer_id ?? "",
     site_id: record?.site_id ?? "",
     site_link_mode: "ONE_TIME",
