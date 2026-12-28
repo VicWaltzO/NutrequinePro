@@ -10,7 +10,7 @@ import {
 } from "@/lib/domain-types";
 import { customerProfile } from "../domain/profile.mjs";
 import { saleSummary, paymentSummary } from "@/lib/domain-preview.mjs";
-import { money, Input, Select, SortableTable, label, stamp } from "@/shared/ui";
+import { money, Input, Select, SortableTable, Badge, label, stamp } from "@/shared/ui";
 import { Tabs } from "@/shared/ui/Tabs";
 import { SubtabContent } from "@/shared/ui/SubtabContent";
 import { CustomerSites } from "./CustomerSites";
@@ -208,62 +208,109 @@ export function CustomerDetail({
       <SubtabContent tab={tab} order={sections.map(([key]) => key)}>
         {tab === "all" && (
           <section className="customer-summary">
-            <h3>Información del cliente</h3>
-            <dl className="customer-contact">
-              {[
-                ["Identificación", customer.tax_id],
-                ["Contacto", customer.contact_name],
-                ["Teléfono", customer.phone],
-                ["Dirección del cliente", customer.address],
-                ["Notas", customer.notes],
-              ]
-                .filter(([, value]) => value)
-                .map(([caption, value]) => (
-                  <div key={caption}>
-                    <dt>{caption}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-            </dl>
-            {![customer.tax_id, customer.contact_name, customer.phone, customer.address, customer.notes].some(
-              Boolean,
-            ) && <p>Sin datos de contacto registrados.</p>}
-            <h3>Ubicaciones de entrega</h3>
-            {destinations.length ? (
-              <ul className="customer-site-list">
-                {destinations.map((site) => (
-                  <li key={site.id}>
-                    <div className="customer-destination">
-                      <strong>{site.name}</strong>
-                      {!linked.has(site.id) && <small>Destino de venta sin vínculo permanente</small>}
-                      <div>Ubicación: {site.address || "No registrado"}</div>
-                      <div>Google Maps: {site.maps_url || "No registrado"}</div>
-                    </div>
-                    {write && (
-                      <button
-                        type="button"
-                        onClick={() => open("site", site)}
-                        aria-label={`Editar ubicación de ${site.name}`}
-                      >
-                        Editar ubicación
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="muted">Agregue una sede en Sedes para registrar la ubicación de entrega.</p>
-            )}
-            <h3>Actividad del periodo seleccionado</h3>
-            <p>
-              Ventas efectivas: <strong>{money(periodSold)}</strong> · Cobros recibidos vigentes:{" "}
-              <strong>{money(periodReceived)}</strong>
-            </p>
-            <p className="muted">
-              Los indicadores superiores son históricos y los saldos corresponden al estado actual. Los cobros
-              del periodo se cuentan una sola vez, independientemente de sus aplicaciones.
-            </p>
-            {!periodSales.length && !payments.length && <p>No hay actividad en el periodo seleccionado.</p>}
+            <div className="customer-summary-grid">
+              <section className="customer-info-panel" aria-labelledby="customer-info-title">
+                <h3 id="customer-info-title">Información del cliente</h3>
+                <dl className="customer-contact">
+                  {[
+                    ["Identificación", customer.tax_id],
+                    ["Contacto", customer.contact_name],
+                    ["Teléfono", customer.phone],
+                    ["Dirección del cliente", customer.address],
+                    ["Notas", customer.notes],
+                  ]
+                    .filter(([, value]) => value)
+                    .map(([caption, value]) => (
+                      <div key={caption}>
+                        <dt>{caption}</dt>
+                        <dd>
+                          {caption === "Teléfono" ? (
+                            <a href={`tel:${String(value).replace(/[^+\d]/g, "")}`}>{value}</a>
+                          ) : (
+                            value
+                          )}
+                        </dd>
+                      </div>
+                    ))}
+                </dl>
+                {![
+                  customer.tax_id,
+                  customer.contact_name,
+                  customer.phone,
+                  customer.address,
+                  customer.notes,
+                ].some(Boolean) && <p>Sin datos de contacto registrados.</p>}
+              </section>
+              <section className="customer-locations-panel" aria-labelledby="customer-locations-title">
+                <h3 id="customer-locations-title">Ubicaciones de entrega</h3>
+                {destinations.length ? (
+                  <ul className="customer-site-list">
+                    {destinations.map((site) => (
+                      <li key={site.id}>
+                        <div className="customer-destination">
+                          <div className="customer-destination-heading">
+                            <strong>{site.name}</strong>
+                            {linked.has(site.id) &&
+                              state.customerSites.some(
+                                (row) =>
+                                  row.customer_id === id &&
+                                  row.site_id === site.id &&
+                                  row.is_default &&
+                                  row.is_active,
+                              ) && <span className="customer-site-primary">Principal</span>}
+                            {pending.has(site.id) && <Badge value="PENDING" />}
+                          </div>
+                          {!linked.has(site.id) && <small>Destino de venta · sin vínculo permanente</small>}
+                          <div className="customer-site-address">
+                            <span>Dirección</span>
+                            <span>{site.address || "No registrada"}</span>
+                          </div>
+                          {site.maps_url && /^https?:\/\//i.test(site.maps_url) && (
+                            <a
+                              className="customer-map-link"
+                              href={site.maps_url}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              Abrir ubicación en Google Maps
+                            </a>
+                          )}
+                        </div>
+                        {write && (
+                          <button
+                            type="button"
+                            onClick={() => open("site", site)}
+                            aria-label={`Editar ubicación de ${site.name}`}
+                          >
+                            Editar sede
+                          </button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="muted">Agregue una sede en Sedes para registrar la ubicación de entrega.</p>
+                )}
+              </section>
+            </div>
+            <section className="customer-period" aria-labelledby="customer-period-title">
+              <h3 id="customer-period-title">Actividad del periodo</h3>
+              <dl className="customer-period-metrics">
+                <div>
+                  <dt>Ventas efectivas</dt>
+                  <dd>{money(periodSold)}</dd>
+                </div>
+                <div>
+                  <dt>Cobros recibidos</dt>
+                  <dd>{money(periodReceived)}</dd>
+                </div>
+              </dl>
+              <p className="muted">
+                Los indicadores superiores son históricos y los saldos corresponden al estado actual. Los
+                cobros del periodo se cuentan una sola vez, independientemente de sus aplicaciones.
+              </p>
+              {!periodSales.length && !payments.length && <p>No hay actividad en el periodo seleccionado.</p>}
+            </section>
           </section>
         )}
         {tab === "sales" && (

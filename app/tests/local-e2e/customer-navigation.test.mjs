@@ -51,6 +51,22 @@ test(
     };
     const state = async () => (await (await context.request.get(server.baseURL + "/api/state")).json()).state;
     const scenario = await cashCreditScenario({ run, state });
+    await run("CUSTOMER_SAVE", {
+      id: scenario.customer,
+      name: "Cliente escenario portable",
+      tax_id: "20600000001",
+      contact_name: "María Fernanda Torres",
+      phone: "+51 999 555 019",
+      address: "Av. Los Eucaliptos 245, Lima",
+      notes: "Coordinar recepción con el encargado de cuadra.",
+    });
+    await run("SITE_SAVE", {
+      id: "site-1",
+      name: "Lima Polo Club",
+      is_active: true,
+      address: "Av. El Polo 123, Santiago de Surco, Lima",
+      maps_url: "https://maps.google.com/?q=-12.0866,-77.0418",
+    });
     const emptyCustomer = await run("CUSTOMER_SAVE", { name: "Cliente sin actividad sintético" });
     await run("SALE_SAVE", salePayload(scenario.customer, { confirm: false }));
     await run("PAYMENT_REVERSE", {
@@ -223,7 +239,12 @@ test(
     const emptyPeriodFrom = afterActivity.toISOString().slice(0, 10);
     const expected = customerProfile(current, scenario.customer);
     await expect(dialog.locator(".customer-metrics dd").nth(4)).toHaveText(String(expected.count));
-    const periodTotal = dialog.locator(".customer-summary p strong").first();
+    await expect(dialog.getByRole("heading", { name: "Información del cliente" })).toBeVisible();
+    await expect(dialog.getByRole("link", { name: "+51 999 555 019", exact: true })).toHaveAttribute(
+      "href",
+      "tel:+51999555019",
+    );
+    const periodTotal = dialog.locator(".customer-period-metrics dd").first();
     const unfilteredTotal = await periodTotal.textContent();
     assert.ok(expected.sold > 0);
     for (const status of ["DRAFT", "CANCELLED", "CONFIRMED", "RECTIFIED"]) {
@@ -295,6 +316,9 @@ test(
       site_ids: [existing.id, newSite.id],
       default_site_id: existing.id,
     });
+    await profileTabs.getByRole("button", { name: "Resumen", exact: true }).click();
+    await expect(dialog.getByRole("link", { name: "Abrir ubicación en Google Maps" })).toBeVisible();
+    await profileTabs.getByRole("button", { name: "Sedes", exact: true }).click();
     assert.equal(
       (await state()).customerSites.find((link) => link.customer_id === scenario.customer && link.is_default)
         .site_id,
@@ -316,8 +340,11 @@ test(
       await capture("profile-desktop-" + theme);
       await profileTabs.getByRole("button", { name: "Sedes", exact: true }).click();
       await capture("sites-desktop-" + theme);
+      await profileTabs.getByRole("button", { name: "Resumen", exact: true }).click();
       await page.setViewportSize({ width: 390, height: 844 });
       await capture("profile-mobile-" + theme);
+      await dialog.getByRole("heading", { name: "Información del cliente" }).scrollIntoViewIfNeeded();
+      await capture("profile-mobile-details-" + theme);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       await page.setViewportSize({ width: 1440, height: 1000 });
     }

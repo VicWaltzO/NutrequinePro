@@ -67,7 +67,7 @@
     "modal:sale-detail": "94161480e6ed5d653b5aaed9605c4f5e7b4aaf625da58918ace6c21ac3608798",
     "modal:production-detail": "6eae40a47f883229f6657086cf48cb11df3189c9ad532631ea1cb49cec5134c4",
     "modal:payment-detail": "5a50424e1b8ace38245ac7dda4604328dc7fc8bea3bff157332e25f267fa426d",
-    "modal:customer-detail": "b5ecdccc9db9a62aaf2243bb2dd403baf07e0a47f73e662e3d5f23c4534d8952"
+    "modal:customer-detail": "eae74536bb4da40651ece0ffcaf780b4e1bec11ad3a36b5769b9a3f7744dbb85"
   },
   "saleFormReview": "Nueva venta y rectificación: Cliente, Productos y Pagos; selector visual; 25 kg editables sin alterar snapshots históricos. Resto de vistas sin cambios.",
   "operationFormsReview": "Pago, gasto, producción y ajuste comparten la jerarquía por tarjetas de venta; etiquetas y contratos comerciales conservados. El icono de agregar costo se comparte con conciliación. Apertura/cierre y estados con movimiento breve y alternativa de movimiento reducido.",
