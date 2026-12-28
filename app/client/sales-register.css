@@ -1,0 +1,139 @@
+.sales-register {
+  container-type: inline-size;
+}
+.pending-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+.pending-heading span,
+.order-line > span {
+  font-size: var(--text-caption);
+  color: var(--muted);
+}
+.sales-register tbody td {
+  vertical-align: top;
+}
+.sales-register td:nth-child(2) {
+  font-weight: 650;
+}
+.order-lines {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-weight: 400;
+}
+.order-line {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.order-line strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+.delivery-client .delivery-stop {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+  align-items: baseline;
+}
+.delivery-stop .order-lines {
+  flex-basis: 100%;
+  margin: 0;
+}
+.delivery-stop .order-line {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+@container (max-width: 54rem) {
+  .sales-register table,
+  .sales-register tbody,
+  .sales-register thead {
+    display: block;
+  }
+  .sales-register thead {
+    overflow-x: auto;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--border);
+  }
+  .sales-register thead tr {
+    display: flex;
+  }
+  .sales-register th {
+    border: 0;
+    padding-inline: var(--space-3);
+  }
+  .sales-register tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "sale sale delivery"
+      "order order order"
+      "site site finance"
+      "total paid balance";
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+  .sales-register tbody tr + tr {
+    border-top: 1px solid var(--border);
+  }
+  .sales-register td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  .sales-register td:first-child {
+    grid-area: sale;
+  }
+  .sales-register td:nth-child(2) {
+    grid-area: order;
+  }
+  .sales-register td:nth-child(3) {
+    grid-area: site;
+  }
+  .sales-register td:nth-child(4) {
+    grid-area: total;
+  }
+  .sales-register td:nth-child(5) {
+    grid-area: paid;
+  }
+  .sales-register td:nth-child(6) {
+    grid-area: balance;
+  }
+  .sales-register td:nth-child(7) {
+    grid-area: finance;
+  }
+  .sales-register td:nth-child(8) {
+    grid-area: delivery;
+  }
+  .sales-register td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: var(--text-caption);
+    font-weight: 400;
+    color: var(--muted);
+    margin-bottom: var(--space-1);
+  }
+  .sales-register .order-lines {
+    border-block: 1px solid var(--border);
+    padding-block: var(--space-2);
+  }
+  .sales-register .order-line {
+    flex-direction: row;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .sales-register .badge {
+    white-space: normal;
+  }
+}

@@ -46,7 +46,17 @@ export default function SalesView({
       ])}
       {filters}
       <SubtabContent tab={tab} order={["all", "future", "draft", "corrections", "returns", "cancelled"]}>
-        <section className="panel flush">
+        <section
+          className={["corrections", "returns"].includes(tab) ? "panel flush" : "panel flush sales-register"}
+        >
+          {tab === "future" && (
+            <header className="pending-heading">
+              <h2>Entregas pendientes</h2>
+              <span>
+                {sales.length} {sales.length === 1 ? "pedido" : "pedidos"}
+              </span>
+            </header>
+          )}
           {tab === "corrections" ? (
             <SortableTable
               heads={["Código", "Venta", "Motivo", "Usuario", "Fecha"]}

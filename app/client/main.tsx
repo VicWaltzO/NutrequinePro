@@ -6,6 +6,7 @@ import "./workspace.css";
 import "./customer-profile.css";
 import "./customer-name.css";
 import "./sale-form.css";
+import "./sales-register.css";
 import "./operation-forms.css";
 import "./production-entry.css";
 import "../features/produccion/components/journeys.css";

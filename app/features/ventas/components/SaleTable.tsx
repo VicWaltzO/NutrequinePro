@@ -2,6 +2,7 @@ import type { AppState, Sale, OpenModal } from "@/lib/domain-types";
 import { saleSummary } from "@/lib/domain-preview.mjs";
 import { deliveryMethodName, isPendingDelivery } from "../domain/delivery-method.mjs";
 import { label, Badge, SortableTable, Empty, money, find } from "@/shared/ui";
+import { OrderLines } from "./OrderLines";
 
 export default function SaleTable({
   context = "",
@@ -16,6 +17,7 @@ export default function SaleTable({
   open: OpenModal;
   rows: Sale[];
 }) {
+  const salesView = context.startsWith("sales:");
   return rows.length ? (
     <SortableTable
       heads={["Venta / fecha", "Cliente", "Sede", "Total", "Pagado", "Saldo", "Finanzas", "Entrega"]}
@@ -51,18 +53,35 @@ export default function SaleTable({
               </button>
               <small>{x.sale_date}</small>
             </td>
-            <td>{find(state, "customers", x.customer_id)?.name}</td>
-            <td>{find(state, "sites", x.site_id)?.name}</td>
-            <td>{money(a.total)}</td>
-            <td>{money(a.paid)}</td>
-            <td className="strong">{money(a.balance)}</td>
             <td>
+              {find(state, "customers", x.customer_id)?.name}
+              {salesView && (
+                <OrderLines
+                  lines={a.items.map((item) => ({
+                    ...item,
+                    key: item.id,
+                    name: find(state, "products", item.product_id)?.name || "Producto sin nombre",
+                  }))}
+                />
+              )}
+            </td>
+            <td data-label={salesView ? "Sede" : undefined}>
+              {find(state, "sites", x.site_id)?.name || (salesView ? "Sede no registrada" : "")}
+            </td>
+            <td data-label={salesView ? "Total" : undefined}>{money(a.total)}</td>
+            <td data-label={salesView ? "Pagado" : undefined}>{money(a.paid)}</td>
+            <td data-label={salesView ? "Saldo" : undefined} className="strong">
+              {money(a.balance)}
+            </td>
+            <td data-label={salesView ? "Finanzas" : undefined}>
               <Badge value={status} />
             </td>
-            <td>
+            <td data-label={salesView ? "Entrega" : undefined}>
               <Badge value={x.fulfillment_status} />
-              {context.startsWith("sales:") && isPendingDelivery(x) && (
-                <small>{deliveryMethodName(x.delivery_method)}</small>
+              {salesView && isPendingDelivery(x) && (
+                <small>
+                  {deliveryMethodName(x.delivery_method)} · {x.delivery_date || "Sin fecha"}
+                </small>
               )}
             </td>
           </tr>

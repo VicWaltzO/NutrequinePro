@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { AppState } from "@/lib/domain-types";
 import { Empty } from "@/shared/ui";
+import { OrderLines } from "./OrderLines";
 import { orderNominal } from "@/shared/lib/nominal-order.mjs";
 import { deliveryMessage, loadSummary, pendingDeliveries } from "../domain/pending-deliveries";
 
@@ -95,10 +96,9 @@ export function DeliveryExport({ state, close }: { state: AppState; close: () =>
                 <strong>{customer.name}</strong> {customer.code && <small>· {customer.code}</small>}
                 {destinations.map((stop) => (
                   <span className="delivery-stop" key={JSON.stringify([stop.site?.id, stop.date])}>
-                    <span>
-                      {stop.site?.name || "Sede no registrada"} · {stop.date || "Sin fecha"}
-                    </span>
-                    <span>{loadSummary([stop])}</span>
+                    <strong>{stop.site?.name || "Sede no registrada"}</strong>
+                    <span>{stop.date || "Sin fecha"}</span>
+                    <OrderLines lines={[...stop.orderLines.values()]} />
                   </span>
                 ))}
               </span>

@@ -113,6 +113,36 @@ test(
     await expect(dialog.getByRole("heading", { name: "Detalle de venta" })).toBeVisible();
     await close();
     assert.equal((await state()).sales.find((row) => row.customer_id === pickup).delivery_method, "PICKUP");
+    await button("Ventas futuras").click();
+    const register = page.locator(".sales-register");
+    const bottleOrder = register.locator("tbody tr").filter({ hasText: "Suplemento F" });
+    await expect(bottleOrder).toContainText("Establo Azul");
+    await expect(bottleOrder).toContainText("3 frascos");
+    await expect(bottleOrder).toContainText(before.sites.find((row) => row.id === "site-2").name);
+    await page.getByLabel("Sede", { exact: true }).selectOption("site-2");
+    await expect(register.locator("tbody tr")).toHaveCount(1);
+    await expect(register.locator(".pending-heading")).toContainText("1 pedido");
+    await button("Limpiar").click();
+    await expect(register.locator("tbody tr")).toHaveCount(5);
+    await expect(page.locator(".toast")).toHaveCount(0, { timeout: 10000 });
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 940 });
+      await register.scrollIntoViewIfNeeded();
+      await register.screenshot({
+        path: join(server.evidence, "pedidos-" + width + ".png"),
+        animations: "disabled",
+      });
+      if (width === 390) {
+        await bottleOrder.screenshot({
+          path: join(server.evidence, "pedido-movil.png"),
+          animations: "disabled",
+        });
+      }
+      assert.ok(
+        await register.locator(".table-wrap").evaluate((node) => node.scrollWidth <= node.clientWidth),
+      );
+    }
+    await page.setViewportSize({ width: 1440, height: 940 });
     await action.click();
     await expect(dialog).not.toContainText("pedido por clasificar");
     await page.reload();
@@ -121,6 +151,9 @@ test(
     const copy = button("Copiar detalle", dialog);
     await expect(copy).toBeDisabled();
     await expect(dialog.getByRole("checkbox")).toHaveCount(2);
+    await expect(dialog.locator(".delivery-stop").filter({ hasText: "Suplemento F" })).toContainText(
+      "3 frascos",
+    );
     await expect(dialog).not.toContainText("Solo recojo");
     await expect(dialog).not.toContainText(before.sites.find((row) => row.id === "site-3").name);
     await button("Marcar todos", dialog).click();

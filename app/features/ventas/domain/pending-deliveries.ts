@@ -10,12 +10,18 @@ type LoadLine = {
   quantity: number;
 };
 
+export type OrderLine = Pick<SaleItem, "quantity" | "presentation_unit_snapshot" | "unit_weight_kg"> & {
+  key: string;
+  name: string;
+};
+
 type Stop = {
   customer: Customer;
   site?: Site;
   date?: string;
   bags: number;
   lines: Map<string, LoadLine>;
+  orderLines: Map<string, OrderLine>;
 };
 
 const missing = "No registrado";
@@ -34,7 +40,10 @@ export function pendingDeliveries(state: AppState) {
   const customers = new Map(state.customers.map((row) => [row.id, row]));
   const sites = new Map(state.sites.map((row) => [row.id, row]));
   const products = new Map(
-    state.products.map((row) => [row.id, deliveryColor(productIdentity(row.name)?.color)]),
+    state.products.map((row) => [
+      row.id,
+      { name: row.name, color: deliveryColor(productIdentity(row.name)?.color) },
+    ]),
   );
   const items = new Map<string, SaleItem[]>();
   for (const item of state.saleItems) {
@@ -63,14 +72,27 @@ export function pendingDeliveries(state: AppState) {
       date: sale.delivery_date,
       bags: 0,
       lines: new Map<string, LoadLine>(),
+      orderLines: new Map<string, OrderLine>(),
     };
     for (const row of rows) {
       const unit = row.presentation_unit_snapshot ?? "BAG";
+      const product = products.get(row.product_id);
+      const key = JSON.stringify([row.product_id, unit, row.unit_weight_kg]);
+      const entry = stop.orderLines.get(key);
+      if (entry) entry.quantity += row.quantity;
+      else
+        stop.orderLines.set(key, {
+          key,
+          name: product?.name || "Producto sin nombre",
+          quantity: row.quantity,
+          presentation_unit_snapshot: unit,
+          unit_weight_kg: row.unit_weight_kg,
+        });
       if (unit === "BAG") stop.bags += row.quantity;
       addLine(
         stop.lines,
         {
-          color: products.get(row.product_id) ?? "Color no registrado",
+          color: product?.color ?? "Color no registrado",
           presentation_unit_snapshot: unit,
           grams: row.unit_weight_kg,
           quantity: row.quantity,
