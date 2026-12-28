@@ -496,6 +496,14 @@ tbody tr:hover {
 .row-link {
   min-height: 32px;
 }
+@media (max-width: 760px), (pointer: coarse) {
+  .row-link,
+  td button,
+  .table-sort {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
 .badge {
   font-size: 0.75rem;
   border: 0;
@@ -624,6 +632,8 @@ textarea:focus-visible {
   padding: 0;
 }
 .modal[open] {
+  display: flex;
+  flex-direction: column;
   animation: dialog-arrive var(--duration-normal) var(--ease-out);
 }
 .modal::backdrop {
@@ -631,6 +641,7 @@ textarea:focus-visible {
   backdrop-filter: blur(4px);
 }
 .modal-head {
+  flex-shrink: 0;
   padding: 20px 26px;
   background: var(--surface-subtle);
 }
@@ -639,7 +650,8 @@ textarea:focus-visible {
 }
 .modal-body {
   padding: 26px;
-  max-height: calc(90dvh - 82px);
+  min-height: 0;
+  max-height: none;
   overscroll-behavior: contain;
   scroll-padding-bottom: 100px;
 }
@@ -902,6 +914,7 @@ textarea:focus-visible {
     flex: 1 1 auto;
     font-size: 0.8125rem;
     min-height: 44px;
+    white-space: normal;
   }
   .financial-overview .metric {
     padding: 18px 16px;
@@ -982,12 +995,12 @@ textarea:focus-visible {
   input,
   select,
   textarea {
-    font-size: 16px;
+    font-size: max(1rem, 16px);
     min-height: 44px;
   }
   .filters .field input,
   .filters .field select {
-    font-size: 16px;
+    font-size: 1rem;
   }
   .form-grid {
     grid-template-columns: 1fr;
@@ -1003,14 +1016,13 @@ textarea:focus-visible {
   }
   .modal-body {
     padding: 18px;
-    max-height: calc(94dvh - 78px);
   }
   .modal .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .modal td input,
   .modal td select {
-    font-size: 16px;
+    font-size: max(1rem, 16px);
   }
   .form-footer {
     flex-wrap: wrap;
