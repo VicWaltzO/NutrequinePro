@@ -17,11 +17,17 @@
 .customer-section-heading p {
   margin-top: 4px;
 }
+.customer-profile > header h2 {
+  font: 500 2rem/1.15 var(--font-heading);
+  overflow-wrap: anywhere;
+}
 .customer-metrics {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  margin: 0 0 14px;
-  border-block: 1px solid var(--border);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--radius-surface);
+  background: var(--surface-subtle);
 }
 .customer-metrics > div {
   min-width: 0;
@@ -36,6 +42,10 @@
   font-size: 1.25rem;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.customer-profile > .tabs {
+  margin-top: var(--space-5);
 }
 .customer-history-filters {
   display: flex;
@@ -49,13 +59,24 @@
 .customer-contact {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--space-4) var(--space-6);
+  margin-block: var(--space-3) var(--space-5);
+}
+.customer-contact > div {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: var(--space-3);
+}
+.customer-contact:empty {
+  display: none;
 }
 .customer-contact dt {
   color: var(--muted);
+  font-size: var(--text-caption);
 }
 .customer-contact dd {
   margin: 4px 0 0;
+  font-size: var(--text-body);
+  white-space: pre-line;
   overflow-wrap: anywhere;
 }
 .customer-site-fields {
@@ -132,7 +153,11 @@
   overflow-wrap: anywhere;
 }
 .customer-summary h3 {
-  margin-top: 24px;
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: 1.0625rem;
+}
+.customer-summary > h3:first-child {
+  margin-top: 0;
 }
 @media (max-width: 760px) {
   .customer-metrics {

@@ -20,7 +20,7 @@
   gap: 12px;
   padding: 16px 20px;
   border-bottom: 1px solid var(--border);
-  border-radius: 13px 13px 0 0;
+  border-radius: var(--radius-surface) var(--radius-surface) 0 0;
   background: var(--surface-subtle);
 }
 .form-section-header h3 {

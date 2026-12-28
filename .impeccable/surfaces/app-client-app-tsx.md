@@ -8,8 +8,7 @@ related_targets: ["app/client/admin/AdminApp.tsx","app/client/globals.css"]
 # Experiencia operativa Nutrequine Pro
 
 Modo: Operate. Alcance confirmado: toda la aplicación existente, computador y móvil
-por igual. La rapidez de captura sigue siendo prioritaria. Referencias vinculantes
-del usuario: Microsoft y Apple; construcción directamente en código.
+por igual. La rapidez de captura sigue siendo prioritaria. La claridad de macOS orienta el acabado. El logo y los recursos visuales pertenecen a Nutrequine.
 
 ## Direction contract
 
@@ -17,9 +16,7 @@ THESIS: Un espacio corporativo preciso para continuar el trabajo: navegación
 estable, pendientes accionables y captura con foco; eliminar el gran bloque
 promocional y la repetición de la marca sobre cada título.
 
-OWN-WORLD: Dirección fijada por el usuario: claridad de Microsoft Fluent y acabado
-de Apple, con identidad Nutrequine. Segoe UI, superficies azul pizarra y blanco,
-acento azul, estados verde/ámbar/rojo, controles coherentes y elevación reservada
+OWN-WORLD: Barra verde y superficies marfil. Georgia identifica la página y el cliente. La fuente del sistema mantiene legibles los formularios y las tablas. Acento verde, estados verde/ámbar/rojo, controles coherentes y elevación reservada
 a elementos superpuestos. Tema claro y oscuro completos.
 
 STORY: Identificar la sección y su acción principal, consultar indicadores y
@@ -30,11 +27,10 @@ FIRST VIEWPORT: Barra lateral de 244px, cabecera persistente de 64px, título co
 acciones a la derecha, resumen financiero en una fila, banda de pendientes que
 enlaza a producción y entregas, inventario y últimas ventas. En móvil, cabecera
 compacta, navegación en cajón y lectura en una columna con indicadores de dos en
-dos. Firma: selección azul discreta y apertura del cajón con desplazamiento breve;
+dos. Firma: selección salvia sobre verde y apertura del cajón con desplazamiento breve;
 el gesto horizontal de cierre tiene botón equivalente, Escape y foco restaurado.
 
-FORM: Referencia corporativa fijada por el usuario; prevalece sobre las alternativas
-del sorteo. seed:f91a838bf63e809f. Sin comp: code-led. Animaciones de 120–240ms,
+FORM: Implementación directa sobre los componentes existentes. Animaciones de 120–240ms,
 entrada de diálogo y confirmación, sin animación de cada tarjeta. Movimiento
 reducido elimina desplazamientos; tablas conservan desplazamiento horizontal.
 

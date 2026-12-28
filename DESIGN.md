@@ -2,97 +2,104 @@
 name: Nutrequine Pro
 description: Un espacio corporativo preciso para las operaciones de nutrición equina.
 colors:
-  canvas: "#f5f7fb"
-  surface: "#ffffff"
-  surface-subtle: "#f0f3f8"
-  surface-hover: "#e9eef6"
-  rail: "#edf1f8"
-  border: "#dce2ec"
-  border-strong: "#aab8cd"
-  ink: "#182638"
-  muted: "#546579"
-  accent: "#185abd"
-  accent-hover: "#114a9d"
-  accent-soft: "#e2edff"
+  canvas: "#f7f6f1"
+  surface: "#fffefa"
+  surface-subtle: "#f1f0e9"
+  surface-hover: "#e9ece4"
+  rail: "#203b33"
+  rail-text: "#fffdf3"
+  rail-muted: "#c4d2c7"
+  rail-hover: "#324e43"
+  rail-rule: "#536b5e"
+  rail-selected: "#eceddb"
+  on-rail-selected: "#243c30"
+  border: "#dcded3"
+  border-strong: "#818879"
+  ink: "#252d27"
+  muted: "#586157"
+  accent: "#355e48"
+  accent-hover: "#264936"
+  accent-soft: "#e4ecdf"
   on-accent: "#ffffff"
-  success: "#1b6d45"
-  success-soft: "#e8f5ed"
-  warning: "#805600"
-  warning-soft: "#fff4d9"
-  danger: "#ac303c"
-  danger-soft: "#ffedf0"
-  focus: "#256dce"
-  scrollbar: "#9babbd"
-  overlay: "#15294366"
-  dark-canvas: "#111b29"
-  dark-surface: "#192637"
-  dark-surface-subtle: "#1e2e42"
-  dark-surface-hover: "#293d55"
-  dark-rail: "#152235"
-  dark-border: "#34485f"
-  dark-border-strong: "#6e859f"
-  dark-ink: "#edf3fc"
-  dark-muted: "#b0bfd2"
-  dark-accent: "#93beff"
-  dark-accent-hover: "#b7d4ff"
-  dark-accent-soft: "#243f64"
-  dark-on-accent: "#10233f"
-  dark-success: "#9addba"
-  dark-success-soft: "#1c3c31"
-  dark-warning: "#f4d17b"
-  dark-warning-soft: "#413821"
-  dark-danger: "#ffb2ba"
-  dark-danger-soft: "#432a36"
-  dark-focus: "#a0caff"
-  dark-scrollbar: "#61768e"
-  dark-overlay: "#050b16a3"
+  success: "#31633d"
+  success-soft: "#e7f0e3"
+  warning: "#785420"
+  warning-soft: "#faf0d9"
+  danger: "#973c37"
+  danger-soft: "#fae9e5"
+  focus: "#377351"
+  scrollbar: "#969f91"
+  overlay: "#1b281f66"
+  dark-canvas: "#191e1b"
+  dark-surface: "#222923"
+  dark-surface-subtle: "#2a322b"
+  dark-surface-hover: "#343f35"
+  dark-rail: "#152920"
+  dark-rail-selected: "#c6d6bf"
+  dark-border: "#3f493f"
+  dark-border-strong: "#828f7e"
+  dark-ink: "#f1f1e8"
+  dark-muted: "#b7c1b3"
+  dark-accent: "#b1d4ad"
+  dark-accent-hover: "#cce6c5"
+  dark-accent-soft: "#324838"
+  dark-on-accent: "#203526"
+  dark-success: "#a4d9aa"
+  dark-success-soft: "#293f2f"
+  dark-warning: "#e9ce94"
+  dark-warning-soft: "#403829"
+  dark-danger: "#f1b1a7"
+  dark-danger-soft: "#49312d"
+  dark-focus: "#b8dda8"
+  dark-scrollbar: "#788573"
+  dark-overlay: "#0b120dcc"
 typography:
   display:
-    fontFamily: '"Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif'
+    fontFamily: 'Georgia, "Times New Roman", serif'
     fontSize: "clamp(2rem, 3.7vw, 3.5rem)"
-    fontWeight: 600
+    fontWeight: 500
     lineHeight: 1.12
     letterSpacing: "-0.03em"
   headline:
-    fontFamily: '"Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif'
-    fontSize: "1.875rem"
-    fontWeight: 650
-    lineHeight: 1.2
-    letterSpacing: "-0.025em"
+    fontFamily: 'Georgia, "Times New Roman", serif'
+    fontSize: "2.5rem"
+    fontWeight: 500
+    lineHeight: 1.1
+    letterSpacing: "-0.035em"
   title:
-    fontFamily: '"Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif'
+    fontFamily: 'system-ui, "Segoe UI", sans-serif'
     fontSize: "1.0625rem"
     fontWeight: 650
     lineHeight: 1.45
     letterSpacing: "-0.015em"
   body:
-    fontFamily: '"Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif'
-    fontSize: "0.875rem"
+    fontFamily: 'system-ui, "Segoe UI", sans-serif'
+    fontSize: "0.9375rem"
     fontWeight: 400
     lineHeight: 1.6
   label:
-    fontFamily: '"Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif'
+    fontFamily: 'system-ui, "Segoe UI", sans-serif'
     fontSize: "0.8125rem"
     fontWeight: 550
   caption:
-    fontFamily: '"Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif'
-    fontSize: "0.75rem"
+    fontFamily: 'system-ui, "Segoe UI", sans-serif'
+    fontSize: "0.8125rem"
     lineHeight: 1.5
   control:
-    fontFamily: '"Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif'
+    fontFamily: 'system-ui, "Segoe UI", sans-serif'
     fontSize: "0.875rem"
     fontWeight: 600
     lineHeight: 1.4
   metric:
-    fontFamily: '"Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif'
+    fontFamily: 'system-ui, "Segoe UI", sans-serif'
     fontSize: "clamp(1.25rem, 1.65vw, 1.75rem)"
     fontWeight: 650
     lineHeight: 1.3
     letterSpacing: "-0.025em"
 rounded:
-  control: "7px"
-  surface: "14px"
-  dialog: "16px"
+  control: "8px"
+  surface: "12px"
+  dialog: "12px"
   tag: "5px"
   nav: "8px"
   inset: "12px"
@@ -134,8 +141,8 @@ components:
     rounded: "{rounded.control}"
     padding: "10px 11px"
   navigation-selected:
-    backgroundColor: "{colors.accent-soft}"
-    textColor: "{colors.accent}"
+    backgroundColor: "{colors.rail-selected}"
+    textColor: "{colors.on-rail-selected}"
     rounded: "{rounded.nav}"
     padding: "11px 14px"
   badge-success:
@@ -152,8 +159,8 @@ components:
     textColor: "{colors.accent}"
     padding: "14px 0"
   empty:
-    textColor: "{colors.muted}"
-    padding: "38px 20px"
+    textColor: "{colors.ink}"
+    padding: "44px 24px"
 ---
 
 # Design System: Nutrequine Pro
@@ -162,27 +169,27 @@ components:
 
 **Creative North Star: "El espacio de trabajo preciso"**
 
-Nutrequine Pro presenta la operación como un espacio corporativo claro, estable y ágil. La referencia principal de Microsoft se concreta en Segoe, navegación persistente y selección azul; la precisión de acabado de Apple se concreta en alineaciones, superficies contenidas y respuestas breves. Son referencias de diseño confirmadas, sin afiliación con esas empresas.
+La barra lateral verde identifica la sección activa. El lienzo marfil separa el área de trabajo de la navegación. Las cabeceras en Georgia distinguen el título de página y el nombre del cliente. Las etiquetas, los controles y los importes usan la fuente del sistema.
 
-La densidad permite consultar importes y registrar operaciones sin perder contexto. Computador y móvil tienen la misma prioridad: la estructura cambia de columnas y navegación, mientras los términos, estados y acciones conservan su significado. La identidad vive en el nombre, el logo y las fotografías existentes; la interfaz no necesita imágenes generadas.
+El escritorio y el móvil comparten el logo, las fotografías de producto y las acciones disponibles. La navegación pasa a un cajón en pantallas pequeñas y las tablas conservan su desplazamiento horizontal.
 
 **Key Characteristics:**
 
-- Azul funcional y superficies azul pizarra con temas claro y oscuro.
+- Navegación verde y superficies cálidas con temas claro y oscuro.
 - Jerarquía tipográfica contenida, cifras tabulares e iconos de línea.
 - Navegación reconocible, controles consistentes y foco visible.
 - Elevación reservada principalmente a superposiciones y movimiento breve.
 
-Fuente normativa: valores efectivos de `app/client/tokens.css`, `globals.css`, `session.css` y, al final de la cascada, `workspace.css`. Componentes contrastados con la aplicación, el resumen, inventario, vacíos y navegación. Las capturas finales de `.impeccable/review/final/` respaldan la apariencia; el veredicto final resuelve específicamente el pie de acciones del formulario.
+Los tokens viven en `app/client/tokens.css`. Las hojas del espacio de trabajo, el acceso, la ficha de cliente y los formularios concretan su aplicación.
 
 ## Colors
 
-La paleta combina azules sobrios, blancos fríos y estados semánticos. El frontmatter registra ambos temas; las variables CSS conservan el mismo nombre y cambian bajo `data-theme="dark"`. Las rampas del sidecar son muestras sintetizadas para visualizar cada color; no amplían la paleta aplicada.
+Los dos temas comparten las variables CSS. El tema oscuro sustituye los valores bajo `data-theme="dark"`. Las rampas del panel de diseño muestran variaciones tonales de cada color.
 
 ### Primary
 
-- **Azul de acción** (`accent`, `accent-hover`, `accent-soft`, `on-accent`): botones principales, enlaces, selección y sus fondos. El tema oscuro adapta tanto el acento como el texto sobre él; no basta con invertir el fondo.
-- **Azul de foco** (`focus`): contorno de navegación por teclado y búsqueda activa.
+- **Verde de acción** (`accent`, `accent-hover`, `accent-soft`, `on-accent`): botones principales, enlaces, selección y sus fondos. El tema oscuro adapta tanto el acento como el texto sobre él; no basta con invertir el fondo.
+- **Verde de foco** (`focus`): contorno de navegación por teclado y búsqueda activa.
 
 ### Secondary
 
@@ -192,7 +199,7 @@ La paleta combina azules sobrios, blancos fríos y estados semánticos. El front
 
 ### Neutral
 
-- **Lienzo frío** (`canvas`) y **riel azul pizarra** (`rail`): separan la página de su navegación.
+- **Lienzo marfil** (`canvas`) y **riel verde** (`rail`): separan la página de su navegación.
 - **Superficie clara** (`surface`), **superficie de apoyo** (`surface-subtle`) y **respuesta al puntero** (`surface-hover`): paneles, cabeceras de tabla y estados interactivos.
 - **Tinta** (`ink`) y **texto secundario** (`muted`): datos principales, contexto, etiquetas y ayudas.
 - **Línea** (`border`, `border-strong`): límites, divisiones y respuesta de controles; `scrollbar` mantiene visible el desplazamiento.
@@ -200,22 +207,20 @@ La paleta combina azules sobrios, blancos fríos y estados semánticos. El front
 
 **The Estado con palabra Rule.** El color acompaña una etiqueta o un mensaje comprensible: Pagada, Pendiente, Entregada, error o confirmación. No sustituye esa información.
 
-**The Acento de acción Rule.** Usar el azul para actuar, seleccionar o enfocar; conservar tinta y neutros para la lectura ordinaria.
+**The Acento de acción Rule.** Usar el verde para actuar, seleccionar y enfocar. Reservar la tinta y los tonos neutros para la lectura.
 
 ## Typography
 
-**Display Font:** Segoe UI Variable, con Segoe UI, fuente del sistema Apple y sans-serif como respaldo.
-**Body Font:** la misma familia. No se carga una fuente remota.
-**Label/Mono Font:** las etiquetas comparten familia; los importes usan cifras tabulares, sin introducir una monoespaciada.
+Georgia se utiliza en el acceso, en los títulos de página y en el nombre de la ficha del cliente. La navegación, los controles, las tablas y las etiquetas usan la familia del sistema. Las fuentes son locales.
 
-**Character:** precisión corporativa con pesos moderados y contraste de tamaño contenido. La fuente de plataforma está justificada por la referencia Microsoft aprobada; no se presenta como una decisión genérica para otros productos.
+Los pesos moderados y las cifras tabulares permiten comparar importes y distinguir los títulos de los datos.
 
 ### Hierarchy
 
 - **Display:** solo la introducción del acceso, según el rol `display`; ancho de párrafo limitado a (36ch). En móvil se oculta esa introducción.
-- **Headline:** títulos de página y acceso, según `headline`; la página baja a (1.75rem) en móvil. El título del acceso conserva (1.875rem).
-- **Title:** títulos de sección según `title`; en móvil, los de cabecera de sección bajan a (1rem). El título del diálogo usa (1.1875rem). Los nombres de producto usan (0.875rem), peso (650).
-- **Body:** texto operativo habitual según `body`. La raíz es (16px); la introducción del acceso usa (1rem), su ayuda de formulario (0.9375rem) y las tablas (0.8125rem) con interlineado de celda (1.4). No existe una escala geométrica única impuesta.
+- **Headline:** títulos de página y acceso, según `headline`; la página baja a (2rem) en móvil. El título del formulario de acceso usa (2.25rem).
+- **Title:** títulos de sección según `title`; en móvil, los de cabecera de sección bajan a (1rem). El título del diálogo usa (1.25rem). Los nombres de producto usan (0.875rem), peso (650).
+- **Body:** texto operativo habitual según `body`. La raíz es (16px); la introducción del acceso usa (1rem), su ayuda de formulario (0.9375rem) y las tablas (0.875rem) con interlineado de celda (1.4). No existe una escala geométrica única impuesta.
 - **Label:** etiquetas de formulario según `label`; navegación y pestañas usan (0.875rem), peso (500) o (600), y selección de navegación (650). Ayudas y estados recurren a `caption`. No convertir etiquetas en titulares en mayúsculas espaciadas.
 - **Metric:** importes del resumen según `metric`; móvil fija (1.375rem). Las cantidades de producto usan (1.5rem), interlineado (1.3).
 
@@ -225,7 +230,7 @@ La paleta combina azules sobrios, blancos fríos y estados semánticos. El front
 
 El espacio parte de un riel fijo lateral de (244px), cabecera persistente de (64px) y contenido con ancho máximo de (1660px). El contenido tiene relleno de (30px 32px); el título y sus acciones comparten una fila cuando caben. Los paneles usan el espaciado `panel`; los huecos habituales están entre `md` y `section`. Es un ritmo práctico de valores pares, no una cuadrícula rígida de ocho puntos.
 
-En escritorio, el resumen agrupa cuatro métricas dentro de una superficie dividida; inventario muestra cuatro tarjetas y los paneles inferiores combinan una columna flexible con una de (280px). Los pendientes forman una banda operativa con enlaces a producción y entregas. Estas son composiciones del resumen, no una obligación para cada sección.
+En escritorio, el resumen agrupa cuatro métricas dentro de una superficie dividida; los productos comparten una superficie dividida en columnas y los paneles inferiores combinan una columna flexible con una de (280px). Los pendientes forman una banda operativa con enlaces a producción y entregas. Estas son composiciones del resumen, no una obligación para cada sección.
 
 - Hasta **1250px**: riel de (220px), contenido y cabecera con (26px) laterales, inventario en dos columnas, panel auxiliar de (250px) y título de pendientes sobre sus dos acciones.
 - Hasta **1000px**: el título permite salto de fila; métricas en dos columnas, paneles del resumen y balance en una columna; se oculta el contexto numérico de cabecera.
@@ -246,14 +251,14 @@ El espacio de trabajo se organiza con tono, bordes y divisiones; las tarjetas or
 
 ### Shadow Vocabulary
 
-- **Diálogo y cajón:** `elevation-dialog` del código, (0 24px 80px #102c5230) en claro y (0 24px 80px #00000066) en oscuro.
-- **Confirmación:** `elevation-toast`, (0 8px 28px #102c5226) en claro y (0 8px 28px #0000004d) en oscuro.
+- **Diálogo y cajón:** `elevation-dialog` del código, (0 20px 68px #17281b36) en claro y (0 20px 68px #00000066) en oscuro.
+- **Confirmación:** `elevation-toast`, (0 6px 24px #17281b26) en claro y (0 6px 24px #0000004d) en oscuro.
 
 **The Plano en reposo Rule.** Separar superficies ordinarias mediante tono y borde; reservar la elevación estructural para elementos que se superponen al trabajo.
 
 ## Shapes
 
-Los controles tienen esquinas contenidas (`control`); las superficies amplias, esquinas más suaves (`surface`). La navegación usa `nav`, las etiquetas de estado `tag` y los recuadros de apoyo `inset`. Los diálogos usan `dialog` y se ajustan al radio de superficie en móvil. Bordes finos de (1px), sin contornos decorativos gruesos; el indicador seleccionado lateral tiene (3px) y las pestañas seleccionadas, una línea inferior de (3px).
+Los controles tienen esquinas contenidas (`control`); las superficies amplias, esquinas más suaves (`surface`). La navegación usa `nav`, las etiquetas de estado `tag` y los recuadros de apoyo `inset`. Los diálogos usan `dialog` en escritorio y (14px) en móvil. Bordes finos de (1px), sin contornos decorativos gruesos; el destino activo utiliza un fondo salvia en la barra lateral y una línea inferior de (3px) en las pestañas.
 
 Iconos de línea mediante SVG de Lucide, generalmente entre (15px) y (24px), con texto o nombre accesible para las acciones. El avatar de usuario es una inicial dentro de un círculo; esa inicial identifica a la persona, no sustituye un icono de acción.
 
@@ -271,7 +276,11 @@ Etiquetas informativas, no botones de filtro: fondos semánticos suaves, texto d
 
 ### Cards / Containers
 
-Paneles y tarjetas de producto usan superficie, borde y radio `surface`, sin sombra de tarjeta. El panel usa `panel` de relleno y baja a `mobile-panel`; el producto usa (20px 16px), cambia a (18px 22px) en el tramo intermedio y (18px 16px) en móvil. Las métricas agrupadas comparten recipiente y divisiones interiores. Las filas de tabla responden al puntero con `surface-subtle` en una transición breve.
+Los paneles usan borde y radio `surface`. Los productos comparten una superficie con divisiones interiores. El panel usa `panel` de relleno y baja a `mobile-panel`; el producto usa (20px 16px), cambia a (18px 22px) en el tramo intermedio y (18px 16px) en móvil. Las métricas agrupadas comparten recipiente y divisiones interiores. Las filas de tabla responden al puntero con `surface-subtle` en una transición breve.
+
+La ficha reúne el nombre, las acciones y cinco indicadores sobre un fondo común. El contacto presenta etiquetas y valores por pares. Las sedes y la actividad se leen en filas separadas. En móvil, los indicadores pasan a dos columnas y el contacto a una.
+
+Las cabeceras ordenables mantienen un botón de (44px) con (2px) de relleno vertical en su celda. En la exportación de entregas, cada cliente tiene una casilla y cada parada indica sede, fecha y carga.
 
 ### Inputs / Fields
 
@@ -291,13 +300,13 @@ Hi-Performance: (#2F926C), Potripregnant: (#C74A8A), BASE: (#F2F1EC) con borde
 
 ### Navigation
 
-Riel estable, selección azul suave con marcador lateral y texto reforzado. Botones de (44px) de alto en escritorio y (46px) en cajón móvil; puntero sobre superficie de respuesta. Las pestañas desplazan horizontalmente, conservan su texto y señalan la selección con color y línea inferior; representan navegación de página y usan `aria-current`.
+La barra verde presenta la sección activa sobre un fondo salvia, con texto oscuro y peso reforzado. Botones de (44px) de alto en escritorio y (46px) en cajón móvil; puntero sobre superficie de respuesta. Las pestañas desplazan horizontalmente, conservan su texto y señalan la selección con color y línea inferior; representan navegación de página y usan `aria-current`.
 
 El cajón entra desde la izquierda. Se cierra con botón, fondo exterior, Escape, selección de sección o gesto táctil hacia la izquierda de más de (70px), con desviación vertical menor de (45px). Mantiene desplazamiento vertical nativo (`touch-action: pan-y`), bloquea el fondo, contiene Tab y restaura el foco al cerrar. El gesto complementa los controles visibles.
 
 ### Empty / Feedback / Dialog
 
-El vacío combina icono Inbox de línea en superficie de apoyo, mensaje legible y acción cuando existe; no usa glifos decorativos. Carga, error y confirmación nombran el estado. La confirmación flotante usa texto, icono de validación y `role="status"`; errores usan alerta cuando corresponde. Los permisos se expresan mediante las acciones disponibles, conservando las reglas del producto.
+El vacío combina el icono Inbox de línea sobre el fondo de selección suave, mensaje legible y acción cuando existe; no usa glifos decorativos. Carga, error y confirmación nombran el estado. La confirmación flotante usa texto, icono de validación y `role="status"`; errores usan alerta cuando corresponde. Los permisos se expresan mediante las acciones disponibles, conservando las reglas del producto.
 
 Las transiciones de controles duran (120ms); diálogo, cajón y confirmación usan (220ms) y `cubic-bezier(0.16, 1, 0.3, 1)`. La entrada de diálogo desplaza (10px) y la de confirmación (8px), con opacidad. No se anima cada tarjeta. Con `prefers-reduced-motion: reduce`, se eliminan animaciones y transiciones, el desplazamiento vuelve a automático y el botón no se mueve al pulsar.
 

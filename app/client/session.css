@@ -20,13 +20,13 @@ dialog.local-login {
 }
 .login-introduction {
   align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-items: center;
   gap: 40px;
   padding: clamp(32px, 5vw, 80px);
-  background: #123c72;
-  color: #fff;
+  background: var(--rail);
+  color: var(--rail-text);
 }
 .login-brand {
   display: flex;
@@ -41,20 +41,21 @@ dialog.local-login {
   object-fit: contain;
 }
 .login-introduction h2 {
-  color: #fff;
+  color: var(--rail-text);
+  font-family: var(--font-heading);
   font-size: clamp(2rem, 3.7vw, 3.5rem);
   letter-spacing: -0.03em;
   line-height: 1.12;
-  font-weight: 600;
+  font-weight: 500;
   margin-bottom: 22px;
 }
 .login-introduction p {
-  color: #d8e7fc;
+  color: var(--rail-muted);
   font-size: 1rem;
   max-width: 36ch;
 }
 .login-introduction > small {
-  color: #d8e7fc;
+  color: var(--rail-muted);
   font-size: 0.8125rem;
 }
 .login-workflows {
@@ -62,23 +63,25 @@ dialog.local-login {
   margin: 38px 0 0;
   padding: 0;
   display: grid;
-  gap: 24px;
+  max-width: 25rem;
 }
 .login-workflows li {
+  border-top: 1px solid var(--rail-rule);
+  padding-block: var(--space-4);
   display: flex;
   align-items: center;
   gap: 16px;
   font-size: 0.875rem;
 }
 .login-workflows svg {
-  color: #b6d6ff;
+  color: var(--rail-selected);
   flex-shrink: 0;
 }
 .login-workflows small {
   display: block;
   margin-top: 4px;
   font-size: 0.8125rem;
-  color: #d8e7fc;
+  color: var(--rail-muted);
 }
 .local-login form {
   width: min(100% - 64px, 380px);
@@ -88,13 +91,16 @@ dialog.local-login {
   gap: 22px;
 }
 .local-login h1 {
-  font-size: 1.875rem;
+  font: 500 2.25rem/1.15 var(--font-heading);
   margin: 0;
 }
 .local-login form > p {
   margin-top: -12px;
   color: var(--muted);
   font-size: 0.9375rem;
+}
+.local-login form > .error {
+  color: var(--danger);
 }
 .local-login form > small {
   font-size: 0.8125rem;

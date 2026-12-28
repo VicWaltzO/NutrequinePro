@@ -28,8 +28,6 @@ test("vistas por rol, rutas antiguas y formularios conservan la referencia del r
       isolateGlobalAlerts(html)
         // The only new navigation control; micros has its own interactive E2E.
         .replace('<button type="button" class="">Microinsumos</button>', "")
-        // Pending delivery export is asserted in its own E2E workflow.
-        .replace(/<button type="button"><svg[\s\S]*?<\/svg>Copiar detalle de entregas<\/button>/g, "")
         // NQP33 adds this tab; its valuation flow has dedicated interactive coverage.
         .replace('<button type="button" class="">Valoración</button>', "")
         // NQP33 economic detail is asserted below and through its interactive E2E.

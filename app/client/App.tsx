@@ -64,7 +64,7 @@ export default function App() {
     return (
       <div className="loading">
         <img src={frontendPath("/brand/logo.jpg")} width={150} height={150} alt="Nutrequine Pro" />
-        <p>Recuperando sesión…</p>
+        <p role="status">Recuperando sesión…</p>
       </div>
     );
   return (
@@ -82,11 +82,7 @@ export default function App() {
               Nutrequine Pro
             </div>
             <div>
-              <h2>
-                Tu operación.
-                <br />
-                Todo conectado.
-              </h2>
+              <h2>Gestión de nutrición equina</h2>
               <p>Producción, ventas y cobranza en un mismo espacio de trabajo.</p>
               <ul className="login-workflows">
                 <li>
@@ -109,9 +105,8 @@ export default function App() {
                 </li>
               </ul>
             </div>
-            <small>Gestión empresarial · Nutrición equina</small>
           </section>
-          <form onSubmit={signIn} aria-label="Inicio de sesión local">
+          <form onSubmit={signIn} aria-label="Inicio de sesión local" aria-busy={busy}>
             <img
               className="login-mobile-logo"
               src={frontendPath("/brand/logo.jpg")}

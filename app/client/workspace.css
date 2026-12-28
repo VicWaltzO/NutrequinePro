@@ -112,6 +112,8 @@ input[type="checkbox"] {
   width: 244px;
   padding: 24px 14px 18px;
   background: var(--rail);
+  color: var(--rail-text);
+  --focus: var(--rail-selected);
   border-right: 1px solid var(--border);
   overflow-y: auto;
   touch-action: pan-y;
@@ -121,26 +123,25 @@ input[type="checkbox"] {
   padding: 0 8px 30px;
 }
 .brand img {
-  width: 46px;
-  height: 50px;
+  width: 40px;
+  height: 44px;
   background: #fff;
   border-radius: 8px;
   object-fit: contain;
 }
 .brand > span {
-  font-family: inherit;
-  font-size: 1.0625rem;
+  font-family: var(--font-heading);
+  font-size: 1.1875rem;
   letter-spacing: -0.025em;
-  font-weight: 650;
+  font-weight: 500;
   white-space: nowrap;
 }
 .brand b {
-  font-size: 0.75rem;
-  color: var(--accent);
+  font: inherit;
 }
 .brand > span > span {
-  color: var(--muted);
-  font-family: inherit;
+  color: var(--rail-muted);
+  font-family: var(--font-ui);
   font-size: 0.75rem;
   letter-spacing: 0;
   font-weight: 400;
@@ -149,9 +150,10 @@ input[type="checkbox"] {
 .nav-caption {
   font-size: 0.75rem;
   letter-spacing: 0;
-  color: var(--muted);
+  border-top: 1px solid var(--rail-rule);
+  color: var(--rail-muted);
   font-weight: 500;
-  padding: 6px 14px 14px;
+  padding: 20px 14px 12px;
 }
 .sidebar nav {
   gap: 5px;
@@ -160,30 +162,21 @@ input[type="checkbox"] {
   position: relative;
   min-height: 44px;
   padding: 11px 14px;
-  color: var(--muted);
+  color: var(--rail-muted);
   font-size: 0.875rem;
   border-radius: 8px;
 }
 .sidebar nav button:hover {
-  color: var(--ink);
-  background: var(--surface-hover);
+  color: var(--rail-text);
+  background: var(--rail-hover);
 }
 .sidebar nav button.active {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--rail-selected);
+  color: var(--on-rail-selected);
   font-weight: 650;
 }
-.sidebar nav button.active::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 14px;
-  bottom: 14px;
-  width: 3px;
-  border-radius: 3px;
-  background: var(--accent);
-}
 .sidebar-footer {
+  border-color: var(--rail-rule);
   padding: 18px 8px 0;
   margin-top: auto;
 }
@@ -191,11 +184,12 @@ input[type="checkbox"] {
   font-size: 0.8125rem;
 }
 .sidebar-footer small {
+  color: var(--rail-muted);
   font-size: 0.75rem;
 }
 .avatar {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--rail-hover);
+  color: var(--rail-text);
   font-family: inherit;
   width: 36px;
   height: 36px;
@@ -242,15 +236,17 @@ main:focus {
   outline: none;
 }
 .page-heading {
-  margin-bottom: 24px;
+  margin-bottom: var(--space-6);
   gap: 20px;
   align-items: center;
 }
 .page-heading h1 {
-  margin: 0 0 8px;
+  margin: 0 0 var(--space-2);
+  font: 500 2.5rem/1.1 var(--font-heading);
+  letter-spacing: -0.035em;
 }
 .page-heading p {
-  font-size: 0.875rem;
+  font-size: var(--text-body);
 }
 .heading-actions {
   gap: 10px;
@@ -276,7 +272,7 @@ main:focus {
 .financial-overview .metric {
   border: 0;
   border-radius: 0;
-  background: none;
+  background: var(--surface);
   position: relative;
   padding: 23px 22px;
 }
@@ -375,13 +371,19 @@ main:focus {
   font-size: 0.8125rem;
 }
 .product-grid {
-  gap: 14px;
+  gap: 1px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  overflow: hidden;
   margin-bottom: 26px;
 }
 .product-card {
   padding: 20px 16px;
   gap: 14px;
-  border-radius: var(--radius-surface);
+  border: 0;
+  outline: 1px solid var(--border);
+  border-radius: 0;
 }
 .product-card > div:last-child {
   min-width: 0;
@@ -437,6 +439,9 @@ main:focus {
   grid-template-columns: minmax(0, 1fr) 280px;
   gap: 20px;
 }
+.dashboard-columns :is(th, td) {
+  padding-inline: 10px;
+}
 .panel {
   border-radius: var(--radius-surface);
   padding: 22px;
@@ -463,14 +468,17 @@ main:focus {
   font-variant-numeric: tabular-nums;
 }
 table {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
 th {
   color: var(--muted);
-  font-size: 0.75rem;
-  padding: 13px 16px;
+  font-size: var(--text-caption);
+  padding: var(--space-3) var(--space-4);
   background: var(--surface-subtle);
+}
+th:has(.table-sort) {
+  padding-block: 2px;
 }
 td {
   padding: 16px;
@@ -496,18 +504,21 @@ tbody tr:hover {
   line-height: 1.5;
 }
 .empty {
-  padding: 38px 20px;
+  padding: 44px var(--space-5);
+  gap: var(--space-3);
+  text-align: center;
   color: var(--muted);
 }
 .empty-mark {
-  color: var(--muted);
-  background: var(--surface-subtle);
+  color: var(--accent);
+  background: var(--accent-soft);
   width: 48px;
   height: 48px;
   border-radius: 12px;
 }
 .empty > strong {
-  font-weight: 500;
+  color: var(--ink);
+  font-weight: 600;
 }
 .tabs {
   position: relative;
@@ -529,6 +540,9 @@ tbody tr:hover {
 }
 .tabs button.selected {
   color: var(--accent);
+}
+.tabs button:focus-visible {
+  outline-offset: -3px;
 }
 .tab-indicator {
   position: absolute;
@@ -562,19 +576,30 @@ tbody tr:hover {
   }
 }
 .filters {
-  gap: 12px;
-  padding: 16px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.filters:has(> .search:only-child) .search {
+  max-width: 32rem;
 }
 .filters .field > span {
-  font-size: 0.75rem;
-  margin-bottom: 0;
+  font-size: var(--text-caption);
+  margin-bottom: var(--space-1);
 }
 .search {
   color: var(--muted);
   background: var(--surface);
+}
+input:not([type="checkbox"], [type="radio"]),
+select,
+textarea,
+.search {
+  border-color: var(--border-strong);
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  border-color: var(--focus);
 }
 .search:focus-within {
   border-color: var(--accent);
@@ -593,7 +618,7 @@ tbody tr:hover {
   max-height: 90dvh;
   color: var(--ink);
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--radius-surface);
   background: var(--surface);
   box-shadow: var(--elevation-dialog);
   padding: 0;
@@ -607,10 +632,10 @@ tbody tr:hover {
 }
 .modal-head {
   padding: 20px 26px;
-  background: var(--surface);
+  background: var(--surface-subtle);
 }
 .modal-head h2 {
-  font-size: 1.1875rem;
+  font-size: 1.25rem;
 }
 .modal-body {
   padding: 26px;
@@ -684,6 +709,10 @@ tbody tr:hover {
 .navigation-backdrop {
   display: none;
 }
+.sidebar .drawer-close {
+  color: var(--rail-text);
+  background: var(--rail-hover);
+}
 @keyframes dialog-arrive {
   from {
     opacity: 0.6;
@@ -755,7 +784,7 @@ tbody tr:hover {
     display: none;
   }
   .brand > span {
-    font-size: 1rem;
+    font-size: 1.125rem;
   }
 }
 @media (max-width: 760px) {
@@ -785,7 +814,7 @@ tbody tr:hover {
     padding-bottom: 30px;
   }
   .sidebar .brand > span {
-    font-size: 1rem;
+    font-size: 1.375rem;
   }
   .sidebar .brand > span > span {
     font-size: 0.75rem;
@@ -862,7 +891,7 @@ tbody tr:hover {
     margin-bottom: 22px;
   }
   .page-heading h1 {
-    font-size: 1.75rem;
+    font-size: 2rem;
   }
   .heading-actions {
     width: 100%;
@@ -902,7 +931,6 @@ tbody tr:hover {
     font-size: 1rem;
   }
   .product-grid {
-    gap: 12px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .product-card {
@@ -942,8 +970,7 @@ tbody tr:hover {
     min-height: 48px;
   }
   .filters {
-    padding: 14px;
-    gap: 12px;
+    gap: var(--space-3);
   }
   .filters .field {
     flex: 1 1 120px;

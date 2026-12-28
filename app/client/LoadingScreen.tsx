@@ -20,7 +20,7 @@ export default function LoadingScreen({ reload, error }: { reload: () => Promise
           </button>
         </>
       ) : (
-        <p>Cargando operaciones…</p>
+        <p role="status">Cargando operaciones…</p>
       )}
     </div>
   );
